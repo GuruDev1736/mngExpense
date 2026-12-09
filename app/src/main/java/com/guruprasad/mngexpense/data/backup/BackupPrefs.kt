@@ -27,6 +27,8 @@ object BackupPrefs {
     private const val KEY_LAST_BACKUP = "last_backup_at"
     private const val KEY_LAST_ERROR = "last_error"
     private const val KEY_PROMPT_HANDLED = "restore_prompt_handled"
+    private const val KEY_FOLDER = "folder_uri"
+    private const val KEY_TARGET = "target_name"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -49,4 +51,15 @@ object BackupPrefs {
     /** The "Restore your backup?" question at first launch was answered (or isn't needed). */
     fun restorePromptHandled(ctx: Context) = prefs(ctx).getBoolean(KEY_PROMPT_HANDLED, false)
     fun setRestorePromptHandled(ctx: Context) = prefs(ctx).edit { putBoolean(KEY_PROMPT_HANDLED, true) }
+
+    /** Android 11+: the backup folder the user picked (a document tree URI). */
+    fun folder(ctx: Context): String? = prefs(ctx).getString(KEY_FOLDER, null)
+    fun setFolder(ctx: Context, uri: String) = prefs(ctx).edit { putString(KEY_FOLDER, uri) }
+
+    /**
+     * The backup file this install keeps up to date: the one it last wrote or restored from.
+     * Null on a new install, so a backup made before is never overwritten by accident.
+     */
+    fun target(ctx: Context): String? = prefs(ctx).getString(KEY_TARGET, null)
+    fun setTarget(ctx: Context, name: String) = prefs(ctx).edit { putString(KEY_TARGET, name) }
 }

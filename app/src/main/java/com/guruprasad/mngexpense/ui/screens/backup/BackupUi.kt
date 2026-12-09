@@ -1,6 +1,6 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
-import android.content.Context
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -26,10 +26,9 @@ fun formatSize(bytes: Long): String = when {
 }
 
 /**
- * Returns a function that asks for access to the backup folder. [onChecked] runs once the
- * answer is known: after the runtime dialog (Android 7–10), or when the user comes back from
- * the "All files access" switch (Android 11+). Also runs on every resume, so a change made in
- * Settings directly is picked up too.
+ * Android 7–10: returns a function that asks for the storage permission. [onChecked] runs once
+ * the answer is known, and on every resume (so a change made in Settings is picked up too).
+ * Android 11+ needs no permission: see [rememberBackupFolderPicker].
  */
 @Composable
 fun rememberBackupAccessRequester(onChecked: (granted: Boolean) -> Unit): () -> Unit {
@@ -42,10 +41,19 @@ fun rememberBackupAccessRequester(onChecked: (granted: Boolean) -> Unit): () -> 
         callback(BackupStorage.hasAccess(context))
         onPauseOrDispose { }
     }
-    return { request(context, launcher::launch) }
+    return { launcher.launch(BackupStorage.legacyPermissions) }
 }
 
-private fun request(context: Context, launchRuntime: (Array<String>) -> Unit) {
-    if (BackupStorage.accessNeedsSettings) BackupStorage.openAccessSettings(context)
-    else launchRuntime(BackupStorage.legacyPermissions)
+/**
+ * Android 11+: returns a function that opens the system folder picker at the backup folder.
+ * [onPicked] gets the folder the user chose (nothing happens if they back out).
+ */
+@Composable
+fun rememberBackupFolderPicker(onPicked: (Uri) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val callback by rememberUpdatedState(onPicked)
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        uri?.let(callback)
+    }
+    return { launcher.launch(BackupStorage.pickerStart(context)) }
 }

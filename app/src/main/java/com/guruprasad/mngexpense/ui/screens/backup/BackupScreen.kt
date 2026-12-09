@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
@@ -53,7 +54,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guruprasad.mngexpense.data.backup.BackupEntry
 import com.guruprasad.mngexpense.data.backup.BackupSchedule
-import com.guruprasad.mngexpense.data.backup.BackupStorage
 import com.guruprasad.mngexpense.data.backup.LoadedBackup
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +62,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val requestAccess = rememberBackupAccessRequester { vm.refresh() }
+    val pickFolder = rememberBackupFolderPicker(vm::onFolderPicked)
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(vm::pick)
     }
@@ -136,8 +137,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
                             Text("Scheduled backup", style = MaterialTheme.typography.titleSmall)
                             Text(
                                 if (state.schedule == BackupSchedule.OFF) "Off: back up by hand with the button above"
-                                else "Runs in the background. The latest ${BackupStorage.KEEP_AUTOMATIC} scheduled " +
-                                    "backups are kept; backups you make by hand are never removed.",
+                                else "Runs in the background and updates the backup file with your latest data.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -171,6 +171,18 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
             }
             state.backups.forEach { entry ->
                 BackupRow(entry, enabled = !state.busy, onClick = { vm.pick(entry) })
+            }
+            if (state.canPickFolder) {
+                OutlinedButton(onClick = pickFolder, enabled = !state.busy) {
+                    Icon(Icons.Filled.FolderOpen, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Find older backups…")
+                }
+                Text(
+                    "Backups made before you reinstalled the app: choose the ${state.folder} folder once.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             OutlinedButton(
                 onClick = { importFile.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
@@ -211,11 +223,11 @@ private fun AccessCard(hasAccess: Boolean, folder: String, onAllow: () -> Unit) 
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        if (hasAccess) "This folder stays on your phone even if you uninstall the app. " +
-                            "When you install it again, MngExpense finds your backup there and offers to restore it."
+                        if (hasAccess) "One backup file, updated with every backup. " +
+                            "This folder stays on your phone even if you uninstall the app. " +
+                            "When you install it again, MngExpense offers to restore your backup from there."
                         else "Backups go to $folder, outside the app, so they survive an uninstall. " +
-                            "Android only lets the app use that folder with " +
-                            (if (BackupStorage.accessNeedsSettings) "\"All files access\"." else "the storage permission."),
+                            "Android only lets the app use that folder with the storage permission.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -237,7 +249,7 @@ private fun BackupRow(entry: BackupEntry, enabled: Boolean, onClick: () -> Unit)
             Column(Modifier.weight(1f)) {
                 Text(formatBackupTime(entry.modifiedAt), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "${if (entry.automatic) "Scheduled" else "Manual"} · ${formatSize(entry.sizeBytes)} · ${entry.name}",
+                    "${formatSize(entry.sizeBytes)} · ${entry.name}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

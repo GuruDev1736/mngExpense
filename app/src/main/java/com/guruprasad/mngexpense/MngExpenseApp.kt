@@ -3,6 +3,7 @@ package com.guruprasad.mngexpense
 import android.app.Application
 import android.util.Log
 import androidx.glance.appwidget.updateAll
+import com.guruprasad.mngexpense.data.update.AppUpdates
 import com.guruprasad.mngexpense.data.backup.BackupRepository
 import com.guruprasad.mngexpense.data.backup.BackupWorker
 import com.guruprasad.mngexpense.data.budget.BudgetNotifier
@@ -60,6 +61,9 @@ class MngExpenseApp : Application() {
     }
 
     val reportExporter: ReportExporter by lazy { ReportExporter(this, expenseRepository) }
+
+    /** Google Play in-app updates. */
+    val appUpdates: AppUpdates by lazy { AppUpdates(this) }
 
     val backupRepository: BackupRepository by lazy {
         BackupRepository(this, database, categoryRepository, onRestored = {

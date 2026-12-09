@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +41,10 @@ import kotlinx.coroutines.launch
 sealed interface RestorePromptState {
     data object Hidden : RestorePromptState
     data object Checking : RestorePromptState
-    /** No file access yet, so the backup folder can't be checked: ask for it. */
+    /**
+     * The app can't see backups from before the install yet: "Used MngExpense before?".
+     * Android 11+ asks the user to pick the backup folder, Android 7–10 for the storage permission.
+     */
     data object AskAccess : RestorePromptState
     data class Found(val backup: LoadedBackup) : RestorePromptState
     data object Restoring : RestorePromptState
@@ -70,17 +74,39 @@ class RestorePromptViewModel(private val app: MngExpenseApp) : ViewModel() {
                     BackupPrefs.setRestorePromptHandled(app)
                     RestorePromptState.Hidden
                 }
-                BackupStorage.hasAccess(app) -> search()
+                BackupStorage.canFindOldBackups(app) -> search()
                 else -> RestorePromptState.AskAccess
             }
         }
     }
 
-    /** Access may have just been granted: look for a backup now. */
+    /** Android 7–10: the storage permission may have just been granted: look for a backup now. */
     fun onAccessChecked(granted: Boolean) {
-        if (!granted || _state.value != RestorePromptState.AskAccess) return
+        if (BackupStorage.isScoped || !granted || _state.value != RestorePromptState.AskAccess) return
         _state.value = RestorePromptState.Checking
         viewModelScope.launch { _state.value = search() }
+    }
+
+    /** Android 11+: the user picked a folder: look for a backup in it. */
+    fun onFolderPicked(tree: Uri) {
+        if (_state.value != RestorePromptState.AskAccess) return
+        _state.value = RestorePromptState.Checking
+        viewModelScope.launch {
+            val found = try {
+                BackupStorage.setFolder(app, tree)
+                repository.findLatest()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                null
+            }
+            if (found != null) {
+                _state.value = RestorePromptState.Found(found)
+            } else {
+                // Wrong folder, or really no backup: let them pick again or start fresh
+                _state.value = RestorePromptState.AskAccess
+                _message.value = "No MngExpense backup in that folder"
+            }
+        }
     }
 
     private suspend fun search(): RestorePromptState {
@@ -139,6 +165,7 @@ fun RestorePrompt(vm: RestorePromptViewModel = viewModel(factory = RestorePrompt
     val state by vm.state.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val requestAccess = rememberBackupAccessRequester(vm::onAccessChecked)
+    val pickFolder = rememberBackupFolderPicker(vm::onFolderPicked)
 
     LaunchedEffect(message) {
         message?.let {
@@ -161,13 +188,20 @@ fun RestorePrompt(vm: RestorePromptViewModel = viewModel(factory = RestorePrompt
             title = { Text("Used MngExpense before?") },
             text = {
                 Text(
-                    "MngExpense can look for a backup in $folder and restore your expenses.\n\n" +
-                        "To check, allow " +
-                        (if (BackupStorage.accessNeedsSettings) "\"All files access\" on the next screen, then come back."
-                        else "access to files.")
+                    if (BackupStorage.isScoped) {
+                        "If you backed up before, your backups are in $folder.\n\n" +
+                            "Tap Choose folder, open that folder and tap \"Use this folder\". " +
+                            "MngExpense only reads its backups there."
+                    } else {
+                        "MngExpense can look for a backup in $folder and restore your expenses.\n\n" +
+                            "To check, allow access to files."
+                    }
                 )
             },
-            confirmButton = { TextButton(onClick = requestAccess) { Text("Check for backup") } },
+            confirmButton = {
+                if (BackupStorage.isScoped) TextButton(onClick = pickFolder) { Text("Choose folder") }
+                else TextButton(onClick = requestAccess) { Text("Check for backup") }
+            },
             dismissButton = { TextButton(onClick = vm::startFresh) { Text("Start fresh") } }
         )
 

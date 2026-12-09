@@ -423,17 +423,28 @@ Settings → **Categories**, or the **＋ New** chip right in the add-expense fo
 
 Settings → **Backup & restore**.
 
-- **Back up now**, or turn on a **scheduled backup**: daily, weekly or monthly. Each backup is one JSON file with everything: expenses, recurring expenses, budgets, home currency and exchange rates.
-- Files are saved in **`Documents/MngExpense/Backups`**, outside the app, so **they survive an uninstall**.
-- **Reinstall the app** and, while it's still empty, it asks *"Restore your backup?"*. **Yes** restores the newest backup, including the backup schedule. **No** starts fresh and **keeps the file**: you can restore it any time later from the same screen.
+- **Back up now**, or turn on a **scheduled backup**: daily, weekly or monthly. The backup is **one JSON file, `MngExpense-backup.json`, replaced by every backup**, so it always holds your latest data: expenses, recurring expenses, budgets, categories, home currency and exchange rates. The new backup is written completely before it replaces the old one, so an interrupted backup never damages it.
+- It is saved in **`Documents/MngExpense/Backups`**, outside the app, so **it survives an uninstall**.
+- **Reinstall the app** and, while it's still empty, it asks *"Used MngExpense before?"*. **Choose folder** opens the system folder picker at the backup folder; tap *Use this folder* and the app asks *"Restore your backup?"*. **Yes** restores the newest backup, including the backup schedule. **No** starts fresh and **keeps the file**: you can restore it any time later from the same screen (**Find older backups…**).
 - **Import a backup file…** restores a backup copied from another phone or saved anywhere else.
-- Restoring replaces the app's data, all or nothing. Backup files are never changed. The latest 10 scheduled backups are kept; backups made with *Back up now* are never removed.
+- Restoring replaces the app's data, all or nothing. After a restore, the next backup updates the file you restored from.
+- A backup from before a reinstall is never overwritten unless you restore it: if you choose *No, start fresh*, the new install backs up to `MngExpense-backup-2.json` and your old backup stays as it was.
 - A notification tells you if a scheduled backup couldn't be saved.
 
 > [!NOTE]
-> Android 11+ only lets an app read files in shared storage that were created before a reinstall if it has **"All files access"**, so the app asks for it (Android 7–10 use the regular storage permission). Android resets this permission on uninstall, so after a reinstall the app asks for it once more before it can find the backup.
+> **No storage permission on Android 11+.** Backups are written through MediaStore. After a reinstall Android no longer lets the app see the files it wrote before, so the user picks the backup folder once with the system folder picker, and the app reads its backups through that grant. Android 7–10 use the regular storage permission.
 
 ---
+
+## ⬆️ In-app updates
+
+When a new version is on Google Play, MngExpense offers it inside the app (Google Play's in-app updates):
+
+- **Normal update (flexible):** Play asks *Update / No thanks*. The update downloads in the background while you keep using the app, then a bar says **Update downloaded · Restart**. After *No thanks* the app waits 3 days before asking again.
+- **Urgent update (immediate):** an update ignored for **7 days**, or published with **priority 4–5** (set through the Play Developer API), opens Play's full-screen update, which must finish before the app is used. If you leave half-way, it continues when you come back.
+- **Settings → Check for updates** shows the version and checks by hand at any time.
+
+It only works when the app was installed from Google Play: debug builds and APKs installed with `adb` just say so. To try it, upload a build to **Internal app sharing**, install it from that link, then upload one with a higher `versionCode` and open the app.
 
 ## 🔐 Permissions
 
@@ -446,10 +457,10 @@ Every permission is optional. Apart from notifications and storage, they are all
 | `SYSTEM_ALERT_WINDOW` | Lets the app open itself after a shake |
 | `USE_FULL_SCREEN_INTENT` | Fallback to open over the lock screen |
 | `RECEIVE_BOOT_COMPLETED` | Restarts shake detection after a reboot (only if you turned it on) |
-| `MANAGE_EXTERNAL_STORAGE` (Android 11+) / `READ_`/`WRITE_EXTERNAL_STORAGE` (Android 7–10) | Backups in `Documents/MngExpense`, readable again after a reinstall |
+| `READ_`/`WRITE_EXTERNAL_STORAGE` (Android 7–10 only) | Backups in `Documents/MngExpense`. Android 11+ needs no storage permission. |
 
 > [!NOTE]
-> Shake-to-open is **off by default**. Reports are saved through Android's Storage Access Framework and need no storage permission; only backups do.
+> Shake-to-open is **off by default**. Reports and backups need no storage permission on Android 11+; backups on Android 7–10 do.
 
 ---
 

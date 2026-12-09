@@ -11,21 +11,22 @@ import androidx.work.WorkerParameters
 import com.guruprasad.mngexpense.MngExpenseApp
 import java.util.concurrent.TimeUnit
 
-/** The scheduled backup: writes a backup file every day / week / month (see [BackupSchedule]). */
+/** The scheduled backup: refreshes the backup file every day / week / month (see [BackupSchedule]). */
 class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         if (BackupPrefs.schedule(ctx) == BackupSchedule.OFF) return Result.success()
         if (!BackupStorage.hasAccess(ctx)) {
-            // Retrying can't help until the user allows file access: tell them instead
+            // Android 7–10 only (11+ needs no permission). Retrying can't help until the user
+            // allows file access: tell them instead
             val message = "File access was turned off, so the scheduled backup couldn't be saved."
             BackupPrefs.recordError(ctx, message)
             BackupNotifier.notifyFailed(ctx, message)
             return Result.success()
         }
         return try {
-            (ctx as MngExpenseApp).backupRepository.backupNow(automatic = true)
+            (ctx as MngExpenseApp).backupRepository.backupNow()
             BackupNotifier.cancelFailed(ctx)
             Result.success()
         } catch (e: Exception) {

@@ -44,6 +44,7 @@ import com.guruprasad.mngexpense.ui.screens.setting.ShakeSettingsScreen
 import com.guruprasad.mngexpense.ui.screens.transactions.TransactionsScreen
 import com.guruprasad.mngexpense.ui.navigation.TopLevelTab
 import com.guruprasad.mngexpense.ui.theme.MngExpenseTheme
+import com.guruprasad.mngexpense.ui.update.AppUpdateHost
 import com.guruprasad.mngexpense.util.ShakePrefs
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -67,6 +68,8 @@ class MainActivity : ComponentActivity() {
                 AppNavigation(navRequest = navRequest)
                 // First launch after a reinstall: "Restore your backup?"
                 RestorePrompt()
+                // Google Play in-app updates: offers a new version, "Restart" when it's downloaded
+                AppUpdateHost()
             }
         }
     }

@@ -7,14 +7,19 @@ import com.guruprasad.mngexpense.data.local.AppDatabase
 import com.guruprasad.mngexpense.data.repository.CategoryRepository
 import com.guruprasad.mngexpense.util.BudgetPrefs
 import com.guruprasad.mngexpense.util.CurrencyPrefs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** A backup that was read and checked, ready to restore. */
-data class LoadedBackup(val backup: BackupFile, val source: String) {
+data class LoadedBackup(
+    val backup: BackupFile,
+    val source: String,
+    /** Read from the backup folder (not a file imported from elsewhere). */
+    val fromFolder: Boolean = false
+) {
     val expenseCount get() = backup.expenses.size
     val createdAt get() = backup.createdAt
 }
@@ -36,26 +41,40 @@ class BackupRepository(
 
     suspend fun expenseCount(): Int = db.expenseDao().count()
 
-    /** Writes a new backup file to the backup folder. Throws when that fails. */
-    suspend fun backupNow(automatic: Boolean): File = lock.withLock {
+    /**
+     * Replaces the backup file with the current data and returns its name. Throws when that
+     * fails (the previous backup is then left as it was).
+     */
+    suspend fun backupNow(): String = lock.withLock {
         withContext(Dispatchers.IO) {
             val backup = snapshot()
-            val file = BackupStorage.write(context, BackupCodec.encode(backup), automatic)
-            if (automatic) BackupStorage.pruneAutomatic(context)
+            val name = BackupStorage.write(context, BackupCodec.encode(backup))
             BackupPrefs.recordSuccess(context, backup.createdAt)
-            file
+            name
         }
     }
 
-    /** The newest readable backup in the folder, or null if there is none. */
+    /**
+     * The newest readable backup in the folder with expenses in it (one made right after
+     * "Start fresh" is empty), else the newest readable one; null if there is none.
+     */
     suspend fun findLatest(): LoadedBackup? = withContext(Dispatchers.IO) {
-        BackupStorage.list(context).firstNotNullOfOrNull { entry ->
-            runCatching { load(entry) }.getOrNull() // skip a damaged file, try the next
+        var newestReadable: LoadedBackup? = null
+        for (entry in BackupStorage.list(context)) {
+            val loaded = try {
+                load(entry)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                continue // a damaged file: try the next
+            }
+            if (loaded.expenseCount > 0) return@withContext loaded
+            if (newestReadable == null) newestReadable = loaded
         }
+        newestReadable
     }
 
     suspend fun load(entry: BackupEntry): LoadedBackup = withContext(Dispatchers.IO) {
-        LoadedBackup(BackupCodec.decode(BackupStorage.read(entry)), entry.name)
+        LoadedBackup(BackupCodec.decode(BackupStorage.read(context, entry)), entry.name, fromFolder = true)
     }
 
     suspend fun load(uri: Uri): LoadedBackup = withContext(Dispatchers.IO) {
@@ -86,6 +105,10 @@ class BackupRepository(
                     db.categoryDao().deleteAll()
                     db.categoryDao().insertIgnore(b.categories.map { it.toEntity() })
                 }
+            }
+            // The restored file is this install's backup from now on: the next backup updates it
+            if (loaded.fromFolder && BackupStorage.isCurrentName(loaded.source)) {
+                BackupPrefs.setTarget(context, loaded.source)
             }
             // Every category an expense uses must exist (and "Other" always)
             categories.repair()

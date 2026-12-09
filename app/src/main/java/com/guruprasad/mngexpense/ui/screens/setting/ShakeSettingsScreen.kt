@@ -1,5 +1,11 @@
 package com.guruprasad.mngexpense.ui.screens.setting
 
+import androidx.compose.foundation.layout.size
+import com.guruprasad.mngexpense.data.update.UpdateState
+import com.guruprasad.mngexpense.data.update.CheckResult
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.filled.SystemUpdate
 import android.Manifest
 import android.app.StatusBarManager
 import android.content.ComponentName
@@ -158,6 +164,9 @@ fun ShakeSettingsScreen(
 
             // ---- Backup & restore ----
             BackupCard(onClick = onOpenBackup)
+
+            // ---- App version + Google Play update ----
+            UpdateCard()
 
             // ---- Quick add: tile + home-screen widget ----
             Spacer(Modifier.height(4.dp))
@@ -417,6 +426,52 @@ private fun BackupCard(onClick: () -> Unit) {
                 Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        }
+    }
+}
+
+/** Settings → Check for updates: the app version, and a Google Play update check. */
+@Composable
+private fun UpdateCard() {
+    val context = LocalContext.current
+    val updates = (context.applicationContext as com.guruprasad.mngexpense.MngExpenseApp).appUpdates
+    val scope = rememberCoroutineScope()
+    val state by updates.state.collectAsStateWithLifecycle()
+    var checking by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val summary = when (val s = state) {
+        is UpdateState.Downloading -> "Downloading update" + (s.percent?.let { " · $it%" } ?: "…")
+        UpdateState.Downloaded -> "Update downloaded · tap to restart"
+        UpdateState.Idle -> message ?: if (checking) "Checking Google Play…" else "Tap to check Google Play for a new version"
+    }
+    Card(
+        Modifier.fillMaxWidth().clickable(enabled = !checking && state !is UpdateState.Downloading) {
+            if (state == UpdateState.Downloaded) {
+                updates.completeUpdate()
+                return@clickable
+            }
+            checking = true
+            message = null
+            scope.launch {
+                message = when (val r = updates.check(manual = true)) {
+                    CheckResult.UpToDate -> "You're on the latest version"
+                    CheckResult.Started, CheckResult.Skipped -> null
+                    CheckResult.NotFromPlay -> "Updates come from Google Play; this copy wasn't installed from there"
+                    is CheckResult.Failed -> "Couldn't reach Google Play. Check your internet and Play Store, then try again"
+                }
+                checking = false
+            }
+        },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.SystemUpdate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Version ${updates.versionName} · Check for updates", style = MaterialTheme.typography.titleSmall)
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (checking) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         }
     }
 }

@@ -27,6 +27,8 @@ import kotlinx.coroutines.withContext
 
 data class BackupScreenState(
     val hasAccess: Boolean = false,
+    /** Android 11+: the backup folder isn't picked yet, so backups from before a reinstall aren't listed. */
+    val canPickFolder: Boolean = false,
     val schedule: BackupSchedule = BackupSchedule.OFF,
     val lastBackupAt: Long? = null,
     val lastError: String? = null,
@@ -51,13 +53,14 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
         viewModelScope.launch { BackupWorker.observe(app).drop(1).collect { refresh() } }
     }
 
-    /** Re-reads access, status and the backup list (e.g. back from the "All files access" switch). */
+    /** Re-reads access, status and the backup list (e.g. after the storage permission was granted). */
     fun refresh() {
         viewModelScope.launch {
             val backups = withContext(Dispatchers.IO) { BackupStorage.list(app) }
             _state.update {
                 it.copy(
                     hasAccess = BackupStorage.hasAccess(app),
+                    canPickFolder = BackupStorage.isScoped && !BackupStorage.canFindOldBackups(app),
                     schedule = BackupPrefs.schedule(app),
                     lastBackupAt = BackupPrefs.lastBackupAt(app),
                     lastError = BackupPrefs.lastError(app),
@@ -74,10 +77,20 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
     }
 
     fun backupNow() = runBusy {
-        val file = repository.backupNow(automatic = false)
+        val name = repository.backupNow()
         BackupNotifier.cancelFailed(app)
         refresh()
-        "Saved ${file.name}"
+        "Saved $name"
+    }
+
+    /** Android 11+: the user picked the backup folder: list the backups in it too. */
+    fun onFolderPicked(tree: Uri) = runBusy {
+        val count = withContext(Dispatchers.IO) {
+            BackupStorage.setFolder(app, tree)
+            BackupStorage.list(app).size
+        }
+        refresh()
+        if (count == 0) "No MngExpense backup in that folder" else null
     }
 
     /** Opens the restore confirmation for a backup from the list. */

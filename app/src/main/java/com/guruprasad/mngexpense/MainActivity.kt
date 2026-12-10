@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense
 
+import com.guruprasad.mngexpense.util.AppLanguage
+import androidx.compose.ui.res.stringResource
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
@@ -45,6 +47,8 @@ import com.guruprasad.mngexpense.ui.screens.transactions.TransactionsScreen
 import com.guruprasad.mngexpense.ui.navigation.TopLevelTab
 import com.guruprasad.mngexpense.ui.theme.MngExpenseTheme
 import com.guruprasad.mngexpense.ui.update.AppUpdateHost
+import com.guruprasad.mngexpense.ui.update.AppReviewHost
+import com.guruprasad.mngexpense.ui.update.NotificationPermissionHost
 import com.guruprasad.mngexpense.util.ShakePrefs
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -55,8 +59,13 @@ class MainActivity : ComponentActivity() {
     private var navRequest by mutableStateOf<NavRequest?>(null)
     private var navRequestCount = 0
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase)) // Android 7–12: the language chosen in the app
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppLanguage.ensureLatinDigits(this)
         showOverLockScreen()
         enableEdgeToEdge()
         ShakeService.createChannels(this)
@@ -70,6 +79,10 @@ class MainActivity : ComponentActivity() {
                 RestorePrompt()
                 // Google Play in-app updates: offers a new version, "Restart" when it's downloaded
                 AppUpdateHost()
+                // Google Play rating card, shown to active users after an expense is saved
+                AppReviewHost()
+                // Daily reminder: asks for the notification permission once (Android 13+)
+                NotificationPermissionHost()
             }
         }
     }
@@ -229,7 +242,7 @@ fun AppNavigation(navRequest: NavRequest? = null) {
                     selected = selected,
                     onClick = { selectTab(tab) },
                     icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
-                    label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    label = { Text(stringResource(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 )
             }
         }

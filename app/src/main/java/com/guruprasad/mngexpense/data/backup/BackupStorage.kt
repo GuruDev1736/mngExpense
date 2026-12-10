@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.data.backup
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import android.Manifest
 import android.content.ContentValues
 import android.content.Context
@@ -282,12 +284,12 @@ object BackupStorage {
             put(MediaStore.MediaColumns.RELATIVE_PATH, displayPath(context) + "/")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
-        val uri = resolver.insert(collection(), values) ?: throw IOException("Couldn't create a file in ${displayPath(context)}")
+        val uri = resolver.insert(collection(), values) ?: throw IOException(AppText.get(R.string.backup_error_create_in, displayPath(context)))
         fun nameNow() = resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
         try {
             resolver.openOutputStream(uri, "wt")?.use { it.write(content.toByteArray()) }
-                ?: throw IOException("Couldn't write the backup")
+                ?: throw IOException(AppText.get(R.string.backup_error_write))
             // The new backup is complete: only now remove the old one and take its name
             old?.let { resolver.delete(it.uri, null, null) }
             var wanted = old?.name ?: freeName(entries)
@@ -313,12 +315,12 @@ object BackupStorage {
     /** Android 11+: replaces [old] inside the picked folder, through the folder grant. */
     private fun replaceInFolder(context: Context, content: String, old: BackupEntry): String {
         val resolver = context.contentResolver
-        val parent = old.parent ?: throw IOException("Couldn't find the backup folder")
+        val parent = old.parent ?: throw IOException(AppText.get(R.string.backup_error_no_folder))
         val temp = DocumentsContract.createDocument(resolver, parent, "application/octet-stream", TEMP_NAME)
-            ?: throw IOException("Couldn't create a file in the backup folder")
+            ?: throw IOException(AppText.get(R.string.backup_error_create))
         try {
             resolver.openOutputStream(temp, "wt")?.use { it.write(content.toByteArray()) }
-                ?: throw IOException("Couldn't write the backup")
+                ?: throw IOException(AppText.get(R.string.backup_error_write))
             DocumentsContract.deleteDocument(resolver, old.uri)
             DocumentsContract.renameDocument(resolver, temp, old.name)
         } catch (e: Exception) {
@@ -331,13 +333,13 @@ object BackupStorage {
     /** Android 7–10: writes a temporary file, then renames it over the old one. */
     private fun writeFile(context: Context, content: String, name: String): String {
         val dir = legacyDirectory(context)
-        if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Couldn't create ${displayPath(context)}")
+        if (!dir.isDirectory && !dir.mkdirs()) throw IOException(AppText.get(R.string.backup_error_create_folder, displayPath(context)))
         val target = File(dir, name)
         val temp = File(dir, TEMP_NAME)
         temp.writeText(content)
         if (!temp.renameTo(target)) {
             temp.delete()
-            throw IOException("Couldn't save $name")
+            throw IOException(AppText.get(R.string.backup_error_save, name))
         }
         return name
     }
@@ -369,5 +371,5 @@ object BackupStorage {
     /** A file from the list, or one the user picked with the system file picker. */
     fun read(context: Context, uri: Uri): String =
         context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
-            ?: throw IOException("Couldn't open the file")
+            ?: throw IOException(AppText.get(R.string.backup_error_open))
 }

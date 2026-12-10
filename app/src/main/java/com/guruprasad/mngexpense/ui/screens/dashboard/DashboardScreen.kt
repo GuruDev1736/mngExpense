@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.dashboard
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -64,6 +66,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,6 +113,7 @@ fun DashboardScreen(
     val upcoming by viewModel.upcoming.collectAsStateWithLifecycle()
     val budget by viewModel.budget.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current // text that follows a change of language
     val snackbar = remember { SnackbarHostState() }
 
     // System "Save as" pickers — one per file type
@@ -126,7 +130,7 @@ fun DashboardScreen(
                 is DashboardEvent.ExportDone -> {
                     // With an action, Material 3 defaults to Indefinite — that would cover the export buttons
                     val result = snackbar.showSnackbar(
-                        "Report saved", actionLabel = "Open", withDismissAction = true,
+                        resources.getString(R.string.report_saved), actionLabel = resources.getString(R.string.action_open), withDismissAction = true,
                         duration = SnackbarDuration.Long
                     )
                     if (result == SnackbarResult.ActionPerformed) {
@@ -136,11 +140,11 @@ fun DashboardScreen(
                         try {
                             context.startActivity(view)
                         } catch (_: ActivityNotFoundException) {
-                            snackbar.showSnackbar("No app installed to open this file")
+                            snackbar.showSnackbar(resources.getString(R.string.no_app_to_open))
                         }
                     }
                 }
-                is DashboardEvent.ExportFailed -> snackbar.showSnackbar("Export failed: ${event.message}")
+                is DashboardEvent.ExportFailed -> snackbar.showSnackbar(resources.getString(R.string.export_failed, event.message))
             }
         }
     }
@@ -195,10 +199,10 @@ fun DashboardContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Expense Dashboard") },
+                title = { Text(stringResource(R.string.dashboard_title)) },
                 actions = {
                     IconButton(onClick = { onOpenTransactions(TransactionsRoute(focusSearch = true)) }) {
-                        Icon(Icons.Filled.Search, contentDescription = "Search transactions")
+                        Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.cd_search_transactions))
                     }
                 }
             )
@@ -208,7 +212,7 @@ fun DashboardContent(
             ExtendedFloatingActionButton(
                 onClick = onAddExpense,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Add expense") }
+                text = { Text(stringResource(R.string.add_expense)) }
             )
         }
     ) { padding ->
@@ -238,7 +242,7 @@ fun DashboardContent(
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onPreviousPeriod) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous")
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.cd_previous))
                     }
                     Text(
                         periodLabel,
@@ -247,7 +251,7 @@ fun DashboardContent(
                         style = MaterialTheme.typography.titleMedium
                     )
                     IconButton(onClick = onNextPeriod, enabled = state.canGoNext) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next")
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.cd_next))
                     }
                 }
             }
@@ -255,16 +259,26 @@ fun DashboardContent(
             // ---- Summary tiles ----
             item {
                 val change = state.changePercent?.let {
-                    val arrow = if (it >= 0) "▲" else "▼"
-                    "$arrow ${abs(it).toInt()}% vs last ${filter.title.lowercase()}"
-                } ?: "No data for last ${filter.title.lowercase()}"
+                    val change = (if (it >= 0) "▲ " else "▼ ") + stringResource(R.string.percent, abs(it).toInt())
+                    when (filter) {
+                        TimeFilter.DAY -> stringResource(R.string.change_vs_day, change)
+                        TimeFilter.WEEK -> stringResource(R.string.change_vs_week, change)
+                        TimeFilter.MONTH -> stringResource(R.string.change_vs_month, change)
+                        TimeFilter.YEAR -> stringResource(R.string.change_vs_year, change)
+                    }
+                } ?: when (filter) {
+                    TimeFilter.DAY -> stringResource(R.string.no_data_day)
+                    TimeFilter.WEEK -> stringResource(R.string.no_data_week)
+                    TimeFilter.MONTH -> stringResource(R.string.no_data_month)
+                    TimeFilter.YEAR -> stringResource(R.string.no_data_year)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatCard(
-                        "Total spent", money(state.total), change,
+                        stringResource(R.string.total_spent), money(state.total), change,
                         MaterialTheme.colorScheme.primaryContainer, Modifier.weight(1f)
                     )
                     StatCard(
-                        "Transactions", state.count.toString(), "Avg ${money(state.averagePerDay, rounded = true)} / day",
+                        stringResource(R.string.tab_transactions), state.count.toString(), stringResource(R.string.average_per_day, money(state.averagePerDay, rounded = true)),
                         MaterialTheme.colorScheme.surfaceContainerHigh, Modifier.weight(1f)
                     )
                 }
@@ -285,7 +299,7 @@ fun DashboardContent(
             } else if (state.count > 0) {
                 // ---- Donut chart ----
                 item {
-                    SectionCard("Spending by category") {
+                    SectionCard(stringResource(R.string.spending_by_category)) {
                         Box(
                             Modifier
                                 .size(200.dp)
@@ -295,7 +309,7 @@ fun DashboardContent(
                             DonutChart(state.categories, Modifier.size(200.dp))
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    "Total", style = MaterialTheme.typography.labelMedium,
+                                    stringResource(R.string.total), style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
@@ -323,10 +337,10 @@ fun DashboardContent(
                 // ---- Bar chart ----
                 item {
                     val title = when (filter) {
-                        TimeFilter.DAY -> "Today by category"
-                        TimeFilter.WEEK -> "Daily spending"
-                        TimeFilter.MONTH -> "Weekly spending"
-                        TimeFilter.YEAR -> "Monthly spending"
+                        TimeFilter.DAY -> stringResource(R.string.chart_day)
+                        TimeFilter.WEEK -> stringResource(R.string.chart_week)
+                        TimeFilter.MONTH -> stringResource(R.string.chart_month)
+                        TimeFilter.YEAR -> stringResource(R.string.chart_year)
                     }
                     SectionCard(title) {
                         BarChart(state.bars, barColor = MaterialTheme.colorScheme.primary)
@@ -335,7 +349,7 @@ fun DashboardContent(
 
                 // ---- Recent expenses ----
                 item {
-                    SectionCard("Recent") {
+                    SectionCard(stringResource(R.string.recent)) {
                         state.recent.forEachIndexed { i, e ->
                             if (i > 0) HorizontalDivider()
                             ExpenseListItem(e, onClick = { onExpenseClick(e.id) })
@@ -343,15 +357,15 @@ fun DashboardContent(
                         TextButton(
                             onClick = { onOpenTransactions(TransactionsRoute()) },
                             modifier = Modifier.align(Alignment.End)
-                        ) { Text("See all transactions") }
+                        ) { Text(stringResource(R.string.see_all_transactions)) }
                     }
                 }
 
                 // ---- Generate report ----
                 item {
-                    SectionCard("Generate report") {
+                    SectionCard(stringResource(R.string.generate_report)) {
                         Text(
-                            "Export $periodLabel as a spreadsheet or a printable document.",
+                            stringResource(R.string.generate_report_desc, periodLabel),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -360,11 +374,11 @@ fun DashboardContent(
                             OutlinedButton(
                                 onClick = { onExport(ExportFormat.EXCEL) },
                                 modifier = Modifier.weight(1f)
-                            ) { Text("Excel (.xlsx)") }
+                            ) { Text(stringResource(R.string.export_excel)) }
                             Button(
                                 onClick = { onExport(ExportFormat.PDF) },
                                 modifier = Modifier.weight(1f)
-                            ) { Text("PDF") }
+                            ) { Text(stringResource(R.string.export_pdf)) }
                         }
                     }
                 }
@@ -379,14 +393,14 @@ fun DashboardContent(
 
 @Composable
 private fun EmptyState(periodLabel: String, onAddExpense: () -> Unit) {
-    SectionCard("No expenses yet") {
+    SectionCard(stringResource(R.string.empty_title)) {
         Text(
-            "Nothing recorded for $periodLabel. Add your first expense to see charts and reports.",
+            stringResource(R.string.empty_desc, periodLabel),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(12.dp))
-        Button(onClick = onAddExpense) { Text("Add expense") }
+        Button(onClick = onAddExpense) { Text(stringResource(R.string.add_expense)) }
     }
 }
 
@@ -430,7 +444,7 @@ private fun LegendRow(c: CategoryTotal, total: Double, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Text(c.category.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(
-            "$percent%", style = MaterialTheme.typography.bodySmall,
+            stringResource(R.string.percent, percent), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
             modifier = Modifier.width(40.dp) // fixed column so amounts line up
@@ -452,16 +466,16 @@ private fun BudgetCard(budget: DashboardBudget, onOpen: () -> Unit) {
                 Icon(Icons.Filled.Savings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "Set a monthly budget to see how much is left",
+                    stringResource(R.string.budget_set_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onOpen) { Text("Set") }
+                TextButton(onClick = onOpen) { Text(stringResource(R.string.budget_set)) }
             }
         }
         return
     }
-    SectionCard("Budget") {
+    SectionCard(stringResource(R.string.budget_section)) {
         budget.overall?.let { s ->
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
@@ -469,7 +483,7 @@ private fun BudgetCard(budget: DashboardBudget, onOpen: () -> Unit) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    " of ${money(s.budget.amount)}", style = MaterialTheme.typography.bodyMedium,
+                    " " + stringResource(R.string.budget_of, money(s.budget.amount)), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 2.dp)
                 )
@@ -492,7 +506,7 @@ private fun BudgetCard(budget: DashboardBudget, onOpen: () -> Unit) {
                     BudgetProgressBar(s, Modifier.weight(1f), height = 6)
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        if (s.left < 0) "Over" else "${s.percent}%",
+                        if (s.left < 0) stringResource(R.string.budget_over) else stringResource(R.string.percent, s.percent),
                         style = MaterialTheme.typography.labelLarge,
                         color = budgetColor(s.level),
                         fontWeight = FontWeight.SemiBold,
@@ -502,15 +516,15 @@ private fun BudgetCard(budget: DashboardBudget, onOpen: () -> Unit) {
                 }
             }
         } else if (budget.overall == null) {
-            Text("All category budgets are on track", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.budget_all_on_track), style = MaterialTheme.typography.bodyMedium)
         }
-        TextButton(onClick = onOpen, modifier = Modifier.align(Alignment.End)) { Text("All budgets") }
+        TextButton(onClick = onOpen, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.budget_all)) }
     }
 }
 
 @Composable
 private fun UpcomingCard(upcoming: List<RecurringExpense>, onSeeAll: () -> Unit) {
-    SectionCard("Upcoming this week") {
+    SectionCard(stringResource(R.string.upcoming_week)) {
         upcoming.take(4).forEachIndexed { i, rule ->
             if (i > 0) HorizontalDivider()
             Row(
@@ -531,7 +545,7 @@ private fun UpcomingCard(upcoming: List<RecurringExpense>, onSeeAll: () -> Unit)
             }
         }
         TextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.End)) {
-            Text(if (upcoming.size > 4) "See all (${upcoming.size})" else "Manage recurring")
+            Text(if (upcoming.size > 4) stringResource(R.string.see_all_count, upcoming.size) else stringResource(R.string.manage_recurring))
         }
     }
 }

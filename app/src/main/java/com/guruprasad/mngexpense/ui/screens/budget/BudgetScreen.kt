@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.budget
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -159,11 +161,11 @@ fun BudgetContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Budgets") },
+                title = { Text(stringResource(R.string.tab_budgets)) },
                 navigationIcon = {
                     // No arrow when shown as a tab of the bottom bar / side rail
                     if (onBack != null) IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -196,15 +198,14 @@ fun BudgetContent(
             if (overall != null && sum > overall.budget.amount) {
                 item {
                     HintRow(
-                        "Your category budgets add up to ${money(sum)}, more than the " +
-                            "${money(overall.budget.amount)} monthly budget."
+                        stringResource(R.string.budget_sum_over, money(sum), money(overall.budget.amount))
                     )
                 }
             }
 
             item {
                 Text(
-                    "Category budgets", style = MaterialTheme.typography.titleMedium,
+                    stringResource(R.string.budget_categories), style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
@@ -245,25 +246,24 @@ private fun OverallCard(state: BudgetScreenState, onEdit: () -> Unit) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Monthly budget", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.budget_label_overall), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 if (status != null) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Edit monthly budget", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.cd_edit_monthly_budget), modifier = Modifier.size(18.dp))
                 }
             }
             if (status == null) {
                 Text(
-                    "Set one limit for all your spending. You'll see how much is left each month " +
-                        "and get an alert at ${BudgetAlerts.WARNING_PERCENT}% and when you go over.",
+                    stringResource(R.string.budget_overall_intro, BudgetAlerts.WARNING_PERCENT),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "${money(state.totalSpent)} spent so far this month",
+                    stringResource(R.string.budget_spent_so_far, money(state.totalSpent)),
                     style = MaterialTheme.typography.bodySmall
                 )
-                Button(onClick = onEdit, modifier = Modifier.padding(top = 4.dp)) { Text("Set monthly budget") }
+                Button(onClick = onEdit, modifier = Modifier.padding(top = 4.dp)) { Text(stringResource(R.string.budget_set_monthly)) }
             } else {
                 Text(
-                    "${money(status.spent)} of ${money(status.budget.amount)}",
+                    stringResource(R.string.budget_spent_of, money(status.spent), money(status.budget.amount)),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -288,24 +288,24 @@ private fun CategoryRow(row: CategoryBudgetRow, onClick: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Text(row.category.label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 if (status == null) {
-                    Text("Set budget", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.budget_set_one), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 } else {
                     Text(
-                        "${status.percent}%", style = MaterialTheme.typography.labelLarge,
+                        stringResource(R.string.percent, status.percent), style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
             }
             if (status == null) {
                 Text(
-                    "${money(row.spent)} spent this month · no budget",
+                    stringResource(R.string.budget_spent_no_budget, money(row.spent)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 BudgetProgressBar(status, height = 8)
                 Text(
-                    "${money(status.spent)} of ${money(status.budget.amount)} · ${budgetLeftText(status)}",
+                    stringResource(R.string.budget_spent_of_left, money(status.spent), money(status.budget.amount), budgetLeftText(status)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -336,10 +336,9 @@ private fun AlertsCard(
                 Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Budget alerts", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.budget_alerts), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Notify me when a budget is ${BudgetAlerts.WARNING_PERCENT}% used and when it's exceeded " +
-                            "(once each per month)",
+                        stringResource(R.string.budget_alerts_desc, BudgetAlerts.WARNING_PERCENT),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -357,11 +356,11 @@ private fun AlertsCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "Notifications are off for this app, so alerts can't be shown.",
+                        stringResource(R.string.budget_notifications_off),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
-                    TextButton(onClick = onAllowNotifications) { Text("Allow") }
+                    TextButton(onClick = onAllowNotifications) { Text(stringResource(R.string.action_allow)) }
                 }
             }
         }
@@ -397,15 +396,15 @@ private fun BudgetAmountDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    if (target.category == null) "How much do you want to spend in total each month?"
-                    else "How much do you want to spend on ${target.category.label} each month?",
+                    if (target.category == null) stringResource(R.string.budget_ask_overall)
+                    else stringResource(R.string.budget_ask_category, target.category.label),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 OutlinedTextField(
                     value = text,
                     onValueChange = { v -> if (v.isEmpty() || AMOUNT_INPUT.matches(v)) text = v },
                     prefix = { Text(currencySymbol() + " ") },
-                    label = { Text("Amount per month") },
+                    label = { Text(stringResource(R.string.budget_amount_per_month)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus)
@@ -413,16 +412,16 @@ private fun BudgetAmountDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { amount?.let(onSave) }, enabled = valid) { Text("Save") }
+            TextButton(onClick = { amount?.let(onSave) }, enabled = valid) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             Row {
                 if (target.current != null) {
                     TextButton(onClick = onRemove) {
-                        Text("Remove", color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error)
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         }
     )

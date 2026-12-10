@@ -1,10 +1,15 @@
 package com.guruprasad.mngexpense.data.backup
 
+import com.guruprasad.mngexpense.util.TestText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class BackupCodecTest {
+    init {
+        TestText.install() // AppText reads the real English strings.xml
+    }
+
 
     private val sample = BackupFile(
         createdAt = 1_795_000_000_000,

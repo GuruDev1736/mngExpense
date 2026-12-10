@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +20,14 @@ import java.time.format.FormatStyle
 fun formatBackupTime(epochMillis: Long): String =
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
         .format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))
+
+/** "8 expenses, 2 recurring expenses and 1 budget". */
+fun backupContents(expenses: Int, recurring: Int, budgets: Int): String = AppText.get(
+    R.string.backup_contents,
+    AppText.plural(R.plurals.count_expenses, expenses, expenses),
+    AppText.plural(R.plurals.count_recurring, recurring, recurring),
+    AppText.plural(R.plurals.count_budgets, budgets, budgets)
+)
 
 fun formatSize(bytes: Long): String = when {
     bytes >= 1_048_576 -> "%.1f MB".format(bytes / 1_048_576.0)

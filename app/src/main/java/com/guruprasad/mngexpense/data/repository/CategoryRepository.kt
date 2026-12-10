@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.data.repository
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import androidx.room.withTransaction
 import com.guruprasad.mngexpense.data.local.AppDatabase
 import com.guruprasad.mngexpense.data.local.CategoryEntity
@@ -60,9 +62,12 @@ class CategoryRepository(
     /** Renames / recolours / changes the icon. Expenses keep pointing at it. */
     suspend fun update(key: String, name: String, color: Long, icon: String) = lock.withLock {
         val all = dao.getAll().map { it.toDomain() }
-        val old = all.firstOrNull { it.key == key } ?: throw CategoryException("This category no longer exists")
+        val old = all.firstOrNull { it.key == key } ?: throw CategoryException(AppText.get(R.string.category_error_gone))
         CategoryRules.nameError(name, all, editingKey = key)?.let { throw CategoryException(it) }
-        dao.upsert(old.copy(name = name.trim(), color = color, icon = icon).toEntity())
+        // A built-in category saved with its translated name unchanged keeps its stored (English)
+        // name, so it still shows in whatever language the app is in
+        val stored = if (name.trim() == old.displayName && old.name == Category.defaultName(key)) old.name else name.trim()
+        dao.upsert(old.copy(name = stored, color = color, icon = icon).toEntity())
         reload()
     }
 
@@ -97,10 +102,10 @@ class CategoryRepository(
      */
     suspend fun delete(key: String, moveTo: String = Category.OTHER.key) {
         lock.withLock {
-            if (key == Category.OTHER.key) throw CategoryException("\"Other\" can't be deleted")
-            if (key == moveTo) throw CategoryException("Pick another category for its expenses")
+            if (key == Category.OTHER.key) throw CategoryException(AppText.get(R.string.category_error_other, Category.OTHER.label))
+            if (key == moveTo) throw CategoryException(AppText.get(R.string.category_error_move_self))
             db.withTransaction {
-                if (dao.getAll().none { it.key == moveTo }) throw CategoryException("That category no longer exists")
+                if (dao.getAll().none { it.key == moveTo }) throw CategoryException(AppText.get(R.string.category_error_target_gone))
                 dao.moveExpenses(key, moveTo)
                 dao.moveRecurring(key, moveTo)
                 dao.deleteBudget(key)

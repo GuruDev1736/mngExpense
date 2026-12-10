@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.setting
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -56,10 +58,9 @@ fun CurrencyCard() {
             Icon(Icons.Filled.CurrencyExchange, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text("Home currency", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.currency_home_title), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "${currencyName(home, locale)} (${currencySymbol(home)}) · used for totals, budgets and reports. " +
-                        "Expenses in other currencies can be added from the amount field.",
+                    stringResource(R.string.currency_home_summary, currencyName(home, locale), currencySymbol(home)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -70,7 +71,7 @@ fun CurrencyCard() {
 
     if (picking) {
         CurrencyPickerDialog(
-            title = "Home currency",
+            title = stringResource(R.string.currency_home_title),
             selected = home,
             onPick = { code ->
                 picking = false
@@ -85,22 +86,19 @@ fun CurrencyCard() {
         AlertDialog(
             onDismissRequest = { pending = null },
             icon = { Icon(Icons.Filled.CurrencyExchange, contentDescription = null) },
-            title = { Text("Switch to ${currencyName(code, locale)}?") },
+            title = { Text(stringResource(R.string.currency_switch_title, currencyName(code, locale))) },
             text = {
                 Text(
-                    "Amounts you have already entered are not converted: ${currencySymbol(home)}1,000 " +
-                        "will show as ${currencySymbol(code)}1,000. Budgets and recurring expenses keep their " +
-                        "numbers too.\n\nThis is meant for choosing the currency you live in, not for a trip — " +
-                        "for that, pick the currency on each expense instead."
+                    stringResource(R.string.currency_switch_message, currencySymbol(home), currencySymbol(code))
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     setHomeCurrency(context, code, scope)
                     pending = null
-                }) { Text("Switch") }
+                }) { Text(stringResource(R.string.currency_switch)) }
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

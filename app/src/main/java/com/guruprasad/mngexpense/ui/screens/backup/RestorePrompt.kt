@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Row
@@ -104,7 +106,7 @@ class RestorePromptViewModel(private val app: MngExpenseApp) : ViewModel() {
             } else {
                 // Wrong folder, or really no backup: let them pick again or start fresh
                 _state.value = RestorePromptState.AskAccess
-                _message.value = "No MngExpense backup in that folder"
+                _message.value = app.getString(R.string.backup_none_in_folder)
             }
         }
     }
@@ -131,11 +133,11 @@ class RestorePromptViewModel(private val app: MngExpenseApp) : ViewModel() {
                 repository.restore(backup)
                 BackupPrefs.setRestorePromptHandled(app)
                 _state.value = RestorePromptState.Hidden
-                "Backup restored: ${backup.expenseCount} expenses"
+                app.resources.getQuantityString(R.plurals.backup_restored, backup.expenseCount, backup.expenseCount)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 _state.value = RestorePromptState.Found(backup) // let them try again or skip
-                "Couldn't restore: ${e.message ?: e.javaClass.simpleName}"
+                app.getString(R.string.restore_failed, e.message ?: e.javaClass.simpleName)
             }
         }
     }
@@ -144,7 +146,7 @@ class RestorePromptViewModel(private val app: MngExpenseApp) : ViewModel() {
     fun startFresh() {
         BackupPrefs.setRestorePromptHandled(app)
         _state.value = RestorePromptState.Hidden
-        _message.value = "You can restore a backup any time in Settings → Backup & restore"
+        _message.value = app.getString(R.string.restore_later_hint)
     }
 
     fun messageShown() {
@@ -185,24 +187,21 @@ fun RestorePrompt(vm: RestorePromptViewModel = viewModel(factory = RestorePrompt
             onDismissRequest = {},
             properties = properties,
             icon = { Icon(Icons.Filled.Restore, contentDescription = null) },
-            title = { Text("Used MngExpense before?") },
+            title = { Text(stringResource(R.string.restore_used_before)) },
             text = {
                 Text(
                     if (BackupStorage.isScoped) {
-                        "If you backed up before, your backups are in $folder.\n\n" +
-                            "Tap Choose folder, open that folder and tap \"Use this folder\". " +
-                            "MngExpense only reads its backups there."
+                        stringResource(R.string.restore_choose_folder_message, folder)
                     } else {
-                        "MngExpense can look for a backup in $folder and restore your expenses.\n\n" +
-                            "To check, allow access to files."
+                        stringResource(R.string.restore_check_message, folder)
                     }
                 )
             },
             confirmButton = {
-                if (BackupStorage.isScoped) TextButton(onClick = pickFolder) { Text("Choose folder") }
-                else TextButton(onClick = requestAccess) { Text("Check for backup") }
+                if (BackupStorage.isScoped) TextButton(onClick = pickFolder) { Text(stringResource(R.string.restore_choose_folder)) }
+                else TextButton(onClick = requestAccess) { Text(stringResource(R.string.restore_check)) }
             },
-            dismissButton = { TextButton(onClick = vm::startFresh) { Text("Start fresh") } }
+            dismissButton = { TextButton(onClick = vm::startFresh) { Text(stringResource(R.string.restore_start_fresh)) } }
         )
 
         is RestorePromptState.Found -> {
@@ -211,29 +210,31 @@ fun RestorePrompt(vm: RestorePromptViewModel = viewModel(factory = RestorePrompt
                 onDismissRequest = {},
                 properties = properties,
                 icon = { Icon(Icons.Filled.Restore, contentDescription = null) },
-                title = { Text("Restore your backup?") },
+                title = { Text(stringResource(R.string.restore_found_title)) },
                 text = {
                     Text(
-                        "A backup from ${formatBackupTime(b.createdAt)} was found, with ${b.expenses.size} expenses, " +
-                            "${b.recurring.size} recurring expenses and ${b.budgets.size} budgets.\n\n" +
-                            "If you choose No, the backup file is kept in $folder, so you can still restore it " +
-                            "later from Settings → Backup & restore."
+                        stringResource(
+                            R.string.restore_found_message,
+                            formatBackupTime(b.createdAt),
+                            backupContents(b.expenses.size, b.recurring.size, b.budgets.size),
+                            folder
+                        )
                     )
                 },
-                confirmButton = { TextButton(onClick = { vm.restore(s.backup) }) { Text("Yes, restore") } },
-                dismissButton = { TextButton(onClick = vm::startFresh) { Text("No, start fresh") } }
+                confirmButton = { TextButton(onClick = { vm.restore(s.backup) }) { Text(stringResource(R.string.restore_yes)) } },
+                dismissButton = { TextButton(onClick = vm::startFresh) { Text(stringResource(R.string.restore_no)) } }
             )
         }
 
         RestorePromptState.Restoring -> AlertDialog(
             onDismissRequest = {},
             properties = properties,
-            title = { Text("Restoring…") },
+            title = { Text(stringResource(R.string.restore_in_progress)) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(16.dp))
-                    Text("Putting your expenses back")
+                    Text(stringResource(R.string.restore_in_progress_desc))
                 }
             },
             confirmButton = {}

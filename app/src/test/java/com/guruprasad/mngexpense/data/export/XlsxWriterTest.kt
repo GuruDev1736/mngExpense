@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.export
 
+import com.guruprasad.mngexpense.util.TestText
 import com.guruprasad.mngexpense.domain.Category
 import com.guruprasad.mngexpense.domain.Expense
 import org.junit.Assert.assertEquals
@@ -12,6 +13,10 @@ import java.util.zip.ZipInputStream
 import javax.xml.parsers.DocumentBuilderFactory
 
 class XlsxWriterTest {
+    init {
+        TestText.install() // AppText reads the real English strings.xml
+    }
+
 
     private val report = ExpenseReport(
         "Expense report", "November 2026",

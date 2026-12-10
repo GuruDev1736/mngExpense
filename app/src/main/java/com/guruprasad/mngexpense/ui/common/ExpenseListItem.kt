@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.common
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -68,7 +70,7 @@ fun ExpenseListItem(
                 if (e.recurringId != null) {
                     Spacer(Modifier.width(6.dp))
                     Icon(
-                        Icons.Filled.EventRepeat, contentDescription = "Recurring",
+                        Icons.Filled.EventRepeat, contentDescription = stringResource(R.string.cd_recurring),
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )

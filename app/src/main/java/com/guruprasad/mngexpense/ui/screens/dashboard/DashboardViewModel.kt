@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.dashboard
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -133,7 +135,7 @@ class DashboardViewModel(
                 exporter.export(p, format, uri)
                 DashboardEvent.ExportDone(uri, format)
             } catch (e: Exception) {
-                DashboardEvent.ExportFailed(e.message ?: "Export failed")
+                DashboardEvent.ExportFailed(e.message ?: AppText.get(R.string.export_failed_unknown))
             }
             _events.send(event)
         }

@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.update
 
+import com.guruprasad.mngexpense.R
 import android.app.Activity
 import android.content.Context
 import android.os.Build
@@ -150,7 +151,7 @@ class AppUpdates(private val context: Context) {
             action == UpdateAction.NONE -> CheckResult.Skipped
             show(info, if (action == UpdateAction.IMMEDIATE) AppUpdateType.IMMEDIATE else AppUpdateType.FLEXIBLE) ->
                 CheckResult.Started
-            else -> CheckResult.Failed("Google Play couldn't show the update")
+            else -> CheckResult.Failed(context.getString(R.string.update_show_failed))
         }
     }
 

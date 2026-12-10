@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.common
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -82,6 +84,7 @@ fun CategoryEditorDialog(
     var triedSave by rememberSaveable { mutableStateOf(false) }
     val nameError = CategoryRules.nameError(name, CategoryStore.all, editingKey)
     val shownError = serverError ?: nameError?.takeIf { triedSave || name.isNotEmpty() }
+    val colourLabel = stringResource(R.string.category_colour)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -95,8 +98,8 @@ fun CategoryEditorDialog(
                     OutlinedTextField(
                         value = name,
                         onValueChange = { if (it.length <= CategoryRules.MAX_NAME_LENGTH) name = it },
-                        label = { Text("Name") },
-                        placeholder = { Text("e.g. Groceries") },
+                        label = { Text(stringResource(R.string.category_name)) },
+                        placeholder = { Text(stringResource(R.string.category_name_hint)) },
                         isError = shownError != null,
                         supportingText = { Text(shownError ?: "${name.length}/${CategoryRules.MAX_NAME_LENGTH}") },
                         singleLine = true,
@@ -106,7 +109,7 @@ fun CategoryEditorDialog(
                 }
 
                 Spacer(Modifier.height(8.dp))
-                Text("Colour", style = MaterialTheme.typography.titleSmall)
+                Text(colourLabel, style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 EvenGrid(CategoryPalette, minCell = 40.dp, maxCell = 52.dp) { c, cell ->
                         val selected = c == color
@@ -120,7 +123,7 @@ fun CategoryEditorDialog(
                                     else Modifier
                                 )
                                 .clickable { color = c }
-                                .semantics { contentDescription = "Colour"; this.selected = selected },
+                                .semantics { contentDescription = colourLabel; this.selected = selected },
                             contentAlignment = Alignment.Center
                         ) {
                             if (selected) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(cell * 0.45f))
@@ -128,7 +131,7 @@ fun CategoryEditorDialog(
                 }
 
                 Spacer(Modifier.height(16.dp))
-                Text("Icon", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.category_icon), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 EvenGrid(CategoryIcons, minCell = 40.dp, maxCell = 52.dp) { (key, vector), cell ->
                         val selected = key == icon
@@ -156,9 +159,9 @@ fun CategoryEditorDialog(
                     triedSave = true
                     if (nameError == null) onSave(name.trim(), color, icon)
                 }
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
 
@@ -177,8 +180,9 @@ fun NewCategoryDialog(onCreated: (Category) -> Unit, onDismiss: () -> Unit) {
         val used = CategoryStore.all.map { it.color }.toSet()
         CategoryPalette.firstOrNull { it !in used } ?: CategoryPalette.first()
     }
+    val saveFailed = stringResource(R.string.category_save_failed)
     CategoryEditorDialog(
-        title = "New category",
+        title = stringResource(R.string.category_new_title),
         initialColor = freeColor,
         saving = saving,
         serverError = error,
@@ -190,7 +194,7 @@ fun NewCategoryDialog(onCreated: (Category) -> Unit, onDismiss: () -> Unit) {
                     onCreated(app.categoryRepository.add(name, color, icon))
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
-                    error = e.message ?: "Couldn't save the category"
+                    error = e.message ?: saveFailed
                 } finally {
                     saving = false
                 }
@@ -216,7 +220,7 @@ fun CategoryChips(selected: Category, onSelect: (Category) -> Unit, modifier: Mo
         }
         AssistChip(
             onClick = { creating = true },
-            label = { Text("New") },
+            label = { Text(stringResource(R.string.category_new_chip)) },
             leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp)) }
         )
     }

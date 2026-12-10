@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +24,13 @@ data class CategoryInfo(
 ) {
     val isBuiltIn: Boolean get() = Category.DEFAULTS.any { it.key == key }
 
+    /**
+     * The name to show. A built-in category the user hasn't renamed shows in the app's language
+     * ("Food" is stored, "खाद्य" shown in Hindi); a renamed or custom one exactly as typed.
+     */
+    val displayName: String
+        get() = Category.defaultNameRes(key)?.takeIf { name == Category.defaultName(key) }?.let { AppText.get(it) } ?: name
+
     /** "Other" catches expenses of deleted categories, so it can't be deleted itself. */
     val canDelete: Boolean get() = key != Category.OTHER.key
 }
@@ -33,13 +42,13 @@ data class CategoryInfo(
 @Immutable
 data class Category(val key: String) {
     val info: CategoryInfo get() = CategoryStore.find(key) ?: CategoryStore.fallback(key)
-    val label: String get() = info.name
+    val label: String get() = info.displayName
 
     /** For narrow chart labels: "Travel", "Fun", or the name cut short. */
     val shortLabel: String
         get() {
             val name = label
-            DEFAULTS.firstOrNull { it.key == key && it.name == name }?.let { return SHORT_LABELS[key] ?: name }
+            if (info.name == defaultName(key)) SHORT_LABELS[key]?.let { return AppText.get(it) }
             return if (name.length <= 7) name else name.take(6) + "…"
         }
 
@@ -68,7 +77,25 @@ data class Category(val key: String) {
             CategoryInfo("OTHER", "Other", 0xFF8A8F98, "category", 6)
         )
 
-        private val SHORT_LABELS = mapOf("TRANSPORT" to "Travel", "SHOPPING" to "Shop", "ENTERTAINMENT" to "Fun")
+        private val SHORT_LABELS = mapOf(
+            "FOOD" to R.string.category_short_food, "TRANSPORT" to R.string.category_short_transport,
+            "SHOPPING" to R.string.category_short_shopping, "BILLS" to R.string.category_short_bills,
+            "ENTERTAINMENT" to R.string.category_short_entertainment, "HEALTH" to R.string.category_short_health,
+            "OTHER" to R.string.category_short_other
+        )
+
+        private val NAMES = mapOf(
+            "FOOD" to R.string.category_food, "TRANSPORT" to R.string.category_transport,
+            "SHOPPING" to R.string.category_shopping, "BILLS" to R.string.category_bills,
+            "ENTERTAINMENT" to R.string.category_entertainment, "HEALTH" to R.string.category_health,
+            "OTHER" to R.string.category_other
+        )
+
+        /** The English name a built-in category is stored with, or null for a custom one. */
+        fun defaultName(key: String): String? = DEFAULTS.firstOrNull { it.key == key }?.name
+
+        /** The translated name of a built-in category, or null for a custom one. */
+        fun defaultNameRes(key: String): Int? = NAMES[key]
 
         /** All categories, in the user's order. */
         val entries: List<Category> get() = CategoryStore.all.map { Category(it.key) }
@@ -111,10 +138,12 @@ object CategoryRules {
     fun nameError(name: String, existing: List<CategoryInfo>, editingKey: String? = null): String? {
         val trimmed = name.trim()
         return when {
-            trimmed.isEmpty() -> "Enter a name"
-            trimmed.length > MAX_NAME_LENGTH -> "At most $MAX_NAME_LENGTH characters"
-            existing.any { it.key != editingKey && it.name.trim().equals(trimmed, ignoreCase = true) } ->
-                "A category with this name already exists"
+            trimmed.isEmpty() -> AppText.get(R.string.category_error_empty)
+            trimmed.length > MAX_NAME_LENGTH -> AppText.get(R.string.category_error_too_long, MAX_NAME_LENGTH)
+            existing.any {
+                it.key != editingKey && (it.name.trim().equals(trimmed, ignoreCase = true) ||
+                        it.displayName.trim().equals(trimmed, ignoreCase = true))
+            } -> AppText.get(R.string.category_error_exists)
             else -> null
         }
     }

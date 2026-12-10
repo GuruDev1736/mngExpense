@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.data.widget
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -135,7 +137,7 @@ private fun WidgetContent(today: LocalDate, expenses: List<Expense>, tab: String
         ) {
             Column(GlanceModifier.defaultWeight()) {
                 Text(
-                    "Spent today",
+                    AppText.get(R.string.widget_spent_today),
                     style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp)
                 )
                 Text(
@@ -157,10 +159,10 @@ private fun WidgetContent(today: LocalDate, expenses: List<Expense>, tab: String
 
         // ---- Tabs ----
         Row(GlanceModifier.fillMaxWidth()) {
-            TabChip("Pie", selected = tab == TodayWidget.TAB_PIE, value = TodayWidget.TAB_PIE,
+            TabChip(AppText.get(R.string.widget_pie), selected = tab == TodayWidget.TAB_PIE, value = TodayWidget.TAB_PIE,
                 modifier = GlanceModifier.defaultWeight())
             Spacer(GlanceModifier.width(8.dp))
-            TabChip("Bar", selected = tab == TodayWidget.TAB_BAR, value = TodayWidget.TAB_BAR,
+            TabChip(AppText.get(R.string.widget_bar), selected = tab == TodayWidget.TAB_BAR, value = TodayWidget.TAB_BAR,
                 modifier = GlanceModifier.defaultWeight())
         }
 
@@ -184,7 +186,7 @@ private fun WidgetContent(today: LocalDate, expenses: List<Expense>, tab: String
 
         // ---- Add expense ----
         Button(
-            text = "+  Add expense",
+            text = "+  " + AppText.get(R.string.add_expense),
             onClick = actionStartActivity(MainActivity.addExpenseIntent(context)),
             modifier = GlanceModifier.fillMaxWidth().height(44.dp),
             colors = ButtonDefaults.buttonColors(
@@ -220,11 +222,11 @@ private fun TabChip(label: String, selected: Boolean, value: String, modifier: G
 private fun EmptyChart() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            "No expenses yet today",
+            AppText.get(R.string.widget_empty),
             style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         )
         Text(
-            "Tap Add expense to log one",
+            AppText.get(R.string.widget_empty_hint),
             style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp)
         )
     }
@@ -242,7 +244,7 @@ private fun PieChart(totals: List<Pair<Category, Double>>, area: DpSize) {
     Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         Image(
             provider = ImageProvider(bitmap),
-            contentDescription = "Pie chart of today's spending by category",
+            contentDescription = AppText.get(R.string.widget_cd_pie),
             modifier = GlanceModifier.size(side)
         )
         Spacer(GlanceModifier.width(14.dp))
@@ -262,14 +264,14 @@ private fun PieChart(totals: List<Pair<Category, Double>>, area: DpSize) {
                         modifier = GlanceModifier.defaultWeight()
                     )
                     Text(
-                        "${(amount / total * 100).toInt()}%",
+                        AppText.get(R.string.percent, (amount / total * 100).toInt()),
                         style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     )
                 }
             }
             if (totals.size > rows) {
                 Text(
-                    "+${totals.size - rows} more",
+                    AppText.get(R.string.more_count, totals.size - rows),
                     style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp)
                 )
             }
@@ -297,7 +299,7 @@ private fun BarChart(totals: List<Pair<Category, Double>>, area: DpSize) {
         SlotRow(totals.map { compactMoney(it.second) }, bold = true, height = textRow)
         Image(
             provider = ImageProvider(bitmap),
-            contentDescription = "Bar chart of today's spending by category",
+            contentDescription = AppText.get(R.string.widget_cd_bar),
             modifier = GlanceModifier.size(area.width, barsHeight)
         )
         Spacer(GlanceModifier.height(4.dp))

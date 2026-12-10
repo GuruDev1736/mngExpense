@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.expense
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import com.guruprasad.mngexpense.ui.common.CategoryChips
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.toggleable
@@ -131,16 +133,16 @@ fun ExpenseEditContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.isEditing) "Edit expense" else "Add expense") },
+                title = { Text(if (state.isEditing) stringResource(R.string.expense_edit_title) else stringResource(R.string.add_expense)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     if (state.isEditing) {
                         IconButton(onClick = { confirmDelete = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
                         }
                     }
                 }
@@ -165,13 +167,13 @@ fun ExpenseEditContent(
             OutlinedTextField(
                 value = state.amount,
                 onValueChange = onAmountChange,
-                label = { Text("Amount") },
+                label = { Text(stringResource(R.string.filter_amount)) },
                 prefix = { Text(currencySymbol(state.currency) + " ") },
                 trailingIcon = {
                     // Pay in another currency (e.g. on a trip)
                     TextButton(onClick = { pickCurrency = true }, modifier = Modifier.padding(end = 4.dp)) {
                         Text(state.currency)
-                        Icon(Icons.Filled.ArrowDropDown, contentDescription = "Change currency")
+                        Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.cd_change_currency))
                     }
                 },
                 isError = state.amountError != null,
@@ -186,8 +188,8 @@ fun ExpenseEditContent(
             OutlinedTextField(
                 value = state.title,
                 onValueChange = onTitleChange,
-                label = { Text("Title") },
-                placeholder = { Text("e.g. Groceries") },
+                label = { Text(stringResource(R.string.expense_title_label)) },
+                placeholder = { Text(stringResource(R.string.category_name_hint)) },
                 isError = state.titleError != null,
                 supportingText = state.titleError?.let { { Text(it) } },
                 singleLine = true,
@@ -198,17 +200,17 @@ fun ExpenseEditContent(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text("Category", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.filter_category), style = MaterialTheme.typography.titleSmall)
             CategoryChips(selected = state.category, onSelect = onCategoryChange)
 
             OutlinedTextField(
                 value = state.date.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy")),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Date") },
+                label = { Text(stringResource(R.string.filter_date)) },
                 trailingIcon = {
                     IconButton(onClick = { showDatePicker = true }) {
-                        Icon(Icons.Filled.DateRange, contentDescription = "Pick date")
+                        Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.cd_pick_date))
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -224,7 +226,7 @@ fun ExpenseEditContent(
             OutlinedTextField(
                 value = state.note,
                 onValueChange = onNoteChange,
-                label = { Text("Note (optional)") },
+                label = { Text(stringResource(R.string.expense_note_label)) },
                 minLines = 2,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth()
@@ -233,9 +235,9 @@ fun ExpenseEditContent(
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     when {
-                        state.isEditing -> "Save changes"
-                        state.repeat -> "Add recurring expense"
-                        else -> "Add expense"
+                        state.isEditing -> stringResource(R.string.save_changes)
+                        state.repeat -> stringResource(R.string.add_recurring_expense)
+                        else -> stringResource(R.string.add_expense)
                     }
                 )
             }
@@ -257,15 +259,15 @@ fun ExpenseEditContent(
                     // DatePicker reports midnight UTC, so dividing by a day gives the epoch day
                     pickerState.selectedDateMillis?.let { onDateChange(LocalDate.ofEpochDay(it / DAY_MS)) }
                     showDatePicker = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.action_ok)) }
             },
-            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.action_cancel)) } }
         ) { DatePicker(pickerState) }
     }
 
     if (pickCurrency) {
         CurrencyPickerDialog(
-            title = "Paid in",
+            title = stringResource(R.string.paid_in),
             selected = state.currency,
             onPick = { onCurrencyChange(it); pickCurrency = false },
             onDismiss = { pickCurrency = false }
@@ -275,12 +277,12 @@ fun ExpenseEditContent(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete expense?") },
-            text = { Text("\"${state.title}\" will be removed permanently.") },
+            title = { Text(stringResource(R.string.expense_delete_title)) },
+            text = { Text(stringResource(R.string.delete_permanently, state.title)) },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Delete") }
+                TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
@@ -303,15 +305,15 @@ private fun RepeatSection(
             Icon(Icons.Filled.EventRepeat, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Repeat", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.repeat), style = MaterialTheme.typography.bodyLarge)
                 Text(
                     if (state.repeat) {
                         val preview = RecurringExpense(
                             title = "", amount = 0.0, category = state.category,
                             frequency = state.repeatFrequency, startDate = state.date
                         )
-                        "Added automatically ${preview.scheduleText().replaceFirstChar { it.lowercase() }}"
-                    } else "For rent, bills, subscriptions…",
+                        stringResource(R.string.repeat_added_automatically, preview.scheduleText().replaceFirstChar { it.lowercase() })
+                    } else stringResource(R.string.repeat_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -339,14 +341,14 @@ private fun ExchangeRateRow(state: ExpenseFormState, onRateChange: (String) -> U
         OutlinedTextField(
             value = state.rate,
             onValueChange = onRateChange,
-            label = { Text("Exchange rate") },
-            prefix = { Text("1 ${state.currency} = ") },
+            label = { Text(stringResource(R.string.exchange_rate)) },
+            prefix = { Text(stringResource(R.string.exchange_rate_prefix, state.currency)) },
             suffix = { Text(state.home) },
             isError = state.rateError != null,
             supportingText = {
                 Text(
-                    state.rateError ?: state.homeAmount?.let { "= ${money(it, state.home)} in your home currency" }
-                        ?: "Rate from your bank, card statement or exchange receipt"
+                    state.rateError ?: state.homeAmount?.let { stringResource(R.string.exchange_rate_result, money(it, state.home)) }
+                        ?: stringResource(R.string.exchange_rate_hint)
                 )
             },
             singleLine = true,
@@ -383,11 +385,11 @@ private fun AutoAddedCard(onManage: () -> Unit) {
             Icon(Icons.Filled.EventRepeat, contentDescription = null)
             Spacer(Modifier.width(12.dp))
             Text(
-                "Added automatically by a recurring expense. Edits here change only this one.",
+                stringResource(R.string.expense_from_recurring),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = onManage) { Text("Manage") }
+            TextButton(onClick = onManage) { Text(stringResource(R.string.action_manage)) }
         }
     }
 }

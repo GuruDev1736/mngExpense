@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MngExpense</string>
+    <string name="app_name" translatable="false">MngExpense</string>
     <string name="tile_add_expense">Add expense</string>
     <string name="shortcut_add_expense_short">Add expense</string>
     <!-- Pixel launcher shows the long label next to a pin button, so keep it short -->
@@ -7,4 +7,568 @@
     <string name="shortcut_add_expense_disabled">This shortcut is no longer available</string>
     <string name="widget_name">Today\'s spending</string>
     <string name="widget_description">Today\'s expenses as a pie or bar chart, with a quick Add expense button</string>
+
+    <!-- Categories -->
+    <string name="category_food">Food</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_bills">Bills</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_health">Health</string>
+    <string name="category_other">Other</string>
+    <string name="category_short_food">Food</string>
+    <string name="category_short_transport">Travel</string>
+    <string name="category_short_shopping">Shop</string>
+    <string name="category_short_bills">Bills</string>
+    <string name="category_short_entertainment">Fun</string>
+    <string name="category_short_health">Health</string>
+    <string name="category_short_other">Other</string>
+    <string name="category_error_empty">Enter a name</string>
+    <string name="category_error_too_long">At most %1$d characters</string>
+    <string name="category_error_exists">A category with this name already exists</string>
+
+    <!-- Recurring: frequency and schedule -->
+    <string name="frequency_daily">Daily</string>
+    <string name="frequency_weekly">Weekly</string>
+    <string name="frequency_monthly">Monthly</string>
+    <string name="frequency_yearly">Yearly</string>
+    <string name="schedule_every_one">Every %1$s</string>
+    <string name="schedule_every_n">Every %1$d %2$s</string>
+    <string name="schedule_on_weekday">%1$s on %2$s</string>
+    <string name="schedule_on_day_of_month">%1$s on the %2$s</string>
+    <string name="schedule_on_date">%1$s on %2$s</string>
+    <string name="ordinal_st">%1$dst</string>
+    <string name="ordinal_nd">%1$dnd</string>
+    <string name="ordinal_rd">%1$drd</string>
+    <string name="ordinal_th">%1$dth</string>
+    <plurals name="frequency_unit_day">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="frequency_unit_week">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="frequency_unit_month">
+        <item quantity="one">month</item>
+        <item quantity="other">months</item>
+    </plurals>
+    <plurals name="frequency_unit_year">
+        <item quantity="one">year</item>
+        <item quantity="other">years</item>
+    </plurals>
+
+    <!-- Transactions: filters and sorting -->
+    <string name="date_filter_all_time">All time</string>
+    <string name="date_filter_this_month">This month</string>
+    <string name="date_filter_last_month">Last month</string>
+    <string name="date_filter_last_3_months">Last 3 months</string>
+    <string name="date_filter_this_year">This year</string>
+    <string name="kind_all">All</string>
+    <string name="kind_recurring">Recurring only</string>
+    <string name="kind_one_time">One-time only</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_highest">Highest amount</string>
+    <string name="sort_lowest">Lowest amount</string>
+
+    <!-- Dashboard: periods -->
+    <string name="period_day">Day</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+    <string name="period_week_short">Wk %1$d</string>
+
+    <!-- Budgets -->
+    <string name="budget_label_category">%1$s budget</string>
+    <string name="budget_label_overall">Monthly budget</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_home">Home</string>
+    <string name="tab_transactions">Transactions</string>
+    <string name="tab_budgets">Budgets</string>
+    <string name="tab_recurring">Recurring</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="cd_recurring">Recurring</string>
+
+    <!-- Budget progress -->
+    <string name="budget_over_by">Over by %1$s</string>
+    <string name="budget_used_up">Budget used up</string>
+    <string name="budget_under">%1$s under budget</string>
+    <string name="budget_left_last_day">%1$s left · last day of the month</string>
+    <string name="budget_pace_over">At this pace: about %1$s by month end (%2$s over)</string>
+    <string name="budget_pace_on_track">On track: about %1$s by month end</string>
+    <plurals name="budget_left_days">
+        <item quantity="one">%1$s left · %2$d day to go</item>
+        <item quantity="other">%1$s left · %2$d days to go</item>
+    </plurals>
+
+    <!-- Relative dates -->
+    <string name="day_today">Today</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string name="day_in_days">In %1$d days</string>
+
+    <!-- Currency picker -->
+    <string name="action_close">Close</string>
+    <string name="currency_search_hint">Search currency or code</string>
+    <string name="currency_popular">Popular</string>
+    <string name="currency_all">All currencies</string>
+    <string name="currency_no_match">No currency matches \"%1$s\"</string>
+    <string name="cd_selected">Selected</string>
+
+    <!-- Category editor -->
+    <string name="category_colour">Colour</string>
+    <string name="category_name">Name</string>
+    <string name="category_name_hint">e.g. Groceries</string>
+    <string name="category_icon">Icon</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="category_save_failed">Couldn\'t save the category</string>
+    <string name="category_new_title">New category</string>
+    <string name="category_new_chip">New</string>
+
+    <!-- Home currency -->
+    <string name="currency_home_title">Home currency</string>
+    <string name="currency_home_summary">%1$s (%2$s) · used for totals, budgets and reports. Expenses in other currencies can be added from the amount field.</string>
+    <string name="currency_switch_title">Switch to %1$s?</string>
+    <string name="currency_switch_message">Amounts you have already entered are not converted: %1$s1,000 will show as %2$s1,000. Budgets and recurring expenses keep their numbers too.\n\nThis is meant for choosing the currency you live in, not for a trip — for that, pick the currency on each expense instead.</string>
+    <string name="currency_switch">Switch</string>
+
+    <!-- In-app updates -->
+    <string name="update_restart">Restart</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloaded">Update downloaded. Restart MngExpense to use the new version.</string>
+
+    <!-- Settings -->
+    <string name="action_back">Back</string>
+    <string name="settings_general">General</string>
+    <string name="settings_quick_add">Quick add</string>
+    <string name="settings_shake">Shake to open</string>
+    <string name="shake_toggle">Open app when I shake the phone</string>
+    <string name="shake_off">Off</string>
+    <string name="shake_ready">Ready: works when the phone is locked or unlocked</string>
+    <string name="shake_needs_overlay">Allow \"Display over other apps\" below so the app can open by itself</string>
+    <string name="shake_allow_overlay_toast">Please allow \"Display over other apps\"</string>
+    <string name="shake_sensitivity">Shake sensitivity</string>
+    <string name="shake_hard">Hard shake</string>
+    <string name="shake_light">Light shake</string>
+    <string name="shake_setup">Setup</string>
+    <string name="shake_setup_hint">Tap each item with ⚠ and allow it.</string>
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_overlay_desc">Required: lets the app open itself after a shake</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_desc">Shows that shake detection is running</string>
+    <string name="perm_battery">Don\'t optimize battery</string>
+    <string name="perm_battery_desc">Stops Android from killing shake detection</string>
+    <string name="perm_full_screen">Full-screen alerts</string>
+    <string name="perm_full_screen_desc">Backup way to open over the lock screen</string>
+    <string name="perm_autostart">App settings (Autostart)</string>
+    <string name="perm_autostart_desc">Xiaomi / Oppo / Vivo / Realme: turn on Autostart and set battery to No restrictions</string>
+    <string name="cd_allowed">Allowed</string>
+    <string name="cd_not_allowed">Not allowed</string>
+    <string name="tile_title">Quick Settings tile</string>
+    <string name="tile_desc">Add an expense straight from the notification shade. Shows today\'s total too.</string>
+    <string name="tile_added">Tile added ✓</string>
+    <string name="tile_already_added">The tile is already in your Quick Settings</string>
+    <string name="tile_add_failed">Couldn\'t add automatically. Swipe down twice, tap ✎ and drag \"Add expense\" in.</string>
+    <string name="tile_add">Add tile</string>
+    <string name="tile_manual">Swipe down twice from the top of the screen, tap ✎ (edit) and drag \"Add expense\" into your tiles.</string>
+    <string name="widget_title">Home-screen widget</string>
+    <string name="widget_desc">Today\'s spending as a pie or bar chart, with an Add expense button.</string>
+    <string name="widget_add">Add widget</string>
+    <string name="widget_manual">Long-press your home screen → Widgets → MngExpense, and drag \"Today\'s spending\" onto it.</string>
+    <string name="backup_card_last">last backup %1$s</string>
+    <string name="backup_card_none">no backup yet</string>
+    <string name="backup_card_summary">%1$s · %2$s</string>
+    <string name="backup_card_schedule_off">Scheduled backup off</string>
+    <string name="backup_card_schedule">%1$s backup</string>
+    <string name="backup_title">Backup &amp; restore</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_downloading_percent">Downloading update · %1$d%%</string>
+    <string name="update_card_downloaded">Update downloaded · tap to restart</string>
+    <string name="update_checking">Checking Google Play…</string>
+    <string name="update_card_hint">Tap to check Google Play for a new version</string>
+    <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_not_from_play">Updates come from Google Play; this copy wasn\'t installed from there</string>
+    <string name="update_failed">Couldn\'t reach Google Play. Check your internet and Play Store, then try again</string>
+    <string name="update_card_title">Version %1$s · Check for updates</string>
+    <string name="categories_title">Categories</string>
+    <plurals name="categories_card_summary">
+        <item quantity="one">%1$d category · add your own, rename, recolour, reorder or delete</item>
+        <item quantity="other">%1$d categories · add your own, rename, recolour, reorder or delete</item>
+    </plurals>
+
+    <!-- Backup schedule -->
+    <string name="schedule_off">Off</string>
+
+    <!-- Backup errors -->
+    <string name="backup_error_create_in">Couldn\'t create a file in %1$s</string>
+    <string name="backup_error_write">Couldn\'t write the backup</string>
+    <string name="backup_error_no_folder">Couldn\'t find the backup folder</string>
+    <string name="backup_error_create">Couldn\'t create a file in the backup folder</string>
+    <string name="backup_error_create_folder">Couldn\'t create %1$s</string>
+    <string name="backup_error_save">Couldn\'t save %1$s</string>
+    <string name="backup_error_open">Couldn\'t open the file</string>
+
+    <!-- Backup file checks -->
+    <string name="backup_invalid_damaged">This file isn\'t a MngExpense backup, or it is damaged.</string>
+    <string name="backup_invalid">This file isn\'t a MngExpense backup.</string>
+    <string name="backup_invalid_newer">This backup was made by a newer version of MngExpense. Update the app to restore it.</string>
+
+    <!-- Backup notifications -->
+    <string name="backup_channel">Backups</string>
+    <string name="backup_channel_desc">Tells you when a scheduled backup couldn\'t be saved</string>
+    <string name="backup_failed_title">Backup failed</string>
+
+    <!-- Scheduled backup -->
+    <string name="backup_worker_no_access">File access was turned off, so the scheduled backup couldn\'t be saved.</string>
+    <string name="backup_worker_failed">The scheduled backup couldn\'t be saved: %1$s</string>
+
+    <!-- Backup screen messages -->
+    <string name="backup_saved">Saved %1$s</string>
+    <string name="backup_none_in_folder">No MngExpense backup in that folder</string>
+    <string name="error_generic">Something went wrong: %1$s</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Backup restored: %1$d expense</item>
+        <item quantity="other">Backup restored: %1$d expenses</item>
+    </plurals>
+
+    <!-- Backup contents -->
+    <string name="backup_contents">%1$s, %2$s and %3$s</string>
+    <plurals name="count_expenses">
+        <item quantity="one">%1$d expense</item>
+        <item quantity="other">%1$d expenses</item>
+    </plurals>
+    <plurals name="count_recurring">
+        <item quantity="one">%1$d recurring expense</item>
+        <item quantity="other">%1$d recurring expenses</item>
+    </plurals>
+    <plurals name="count_budgets">
+        <item quantity="one">%1$d budget</item>
+        <item quantity="other">%1$d budgets</item>
+    </plurals>
+
+    <!-- Backup screen -->
+    <string name="backup_now">Back up now</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_none_yet">No backup yet</string>
+    <string name="backup_scheduled">Scheduled backup</string>
+    <string name="backup_scheduled_off">Off: back up by hand with the button above</string>
+    <string name="backup_scheduled_on">Runs in the background and updates the backup file with your latest data.</string>
+    <string name="backup_restore_section">Restore</string>
+    <string name="backup_restore_hint">Restoring replaces everything in the app with the backup. The backup file itself is kept.</string>
+    <string name="backup_none_in">No backups in %1$s yet.</string>
+    <string name="backup_find_older">Find older backups…</string>
+    <string name="backup_find_older_hint">Backups made before you reinstalled the app: choose the %1$s folder once.</string>
+    <string name="backup_import">Import a backup file…</string>
+    <string name="backup_import_hint">For a backup copied from another phone or saved somewhere else.</string>
+    <string name="backup_saved_in">Backups are saved in %1$s</string>
+    <string name="backup_allow_title">Allow file access to back up</string>
+    <string name="backup_access_on">One backup file, updated with every backup. This folder stays on your phone even if you uninstall the app. When you install it again, MngExpense offers to restore your backup from there.</string>
+    <string name="backup_access_off">Backups go to %1$s, outside the app, so they survive an uninstall. Android only lets the app use that folder with the storage permission.</string>
+    <string name="backup_allow">Allow access</string>
+    <string name="restore_this_title">Restore this backup?</string>
+    <string name="restore_this_message">Made on %1$s: %2$s.\n\nEverything currently in the app is replaced by this backup. The backup file is kept.</string>
+    <string name="restore_action">Restore</string>
+
+    <!-- Restore after reinstall -->
+    <string name="restore_failed">Couldn\'t restore: %1$s</string>
+    <string name="restore_later_hint">You can restore a backup any time in Settings → Backup &amp; restore</string>
+    <string name="restore_used_before">Used MngExpense before?</string>
+    <string name="restore_choose_folder_message">If you backed up before, your backups are in %1$s.\n\nTap Choose folder, open that folder and tap \"Use this folder\". MngExpense only reads its backups there.</string>
+    <string name="restore_check_message">MngExpense can look for a backup in %1$s and restore your expenses.\n\nTo check, allow access to files.</string>
+    <string name="restore_choose_folder">Choose folder</string>
+    <string name="restore_check">Check for backup</string>
+    <string name="restore_start_fresh">Start fresh</string>
+    <string name="restore_found_title">Restore your backup?</string>
+    <string name="restore_found_message">A backup from %1$s was found, with %2$s.\n\nIf you choose No, the backup file is kept in %3$s, so you can still restore it later from Settings → Backup &amp; restore.</string>
+    <string name="restore_yes">Yes, restore</string>
+    <string name="restore_no">No, start fresh</string>
+    <string name="restore_in_progress">Restoring…</string>
+    <string name="restore_in_progress_desc">Putting your expenses back</string>
+
+    <!-- Dashboard export -->
+    <string name="export_failed_unknown">Unknown error</string>
+
+    <!-- Dashboard -->
+    <string name="report_saved">Report saved</string>
+    <string name="action_open">Open</string>
+    <string name="no_app_to_open">No app installed to open this file</string>
+    <string name="export_failed">Export failed: %1$s</string>
+    <string name="dashboard_title">Expense Dashboard</string>
+    <string name="cd_search_transactions">Search transactions</string>
+    <string name="add_expense">Add expense</string>
+    <string name="cd_previous">Previous</string>
+    <string name="cd_next">Next</string>
+    <string name="percent">%1$d%%</string>
+    <string name="change_vs_day">%1$s vs last day</string>
+    <string name="change_vs_week">%1$s vs last week</string>
+    <string name="change_vs_month">%1$s vs last month</string>
+    <string name="change_vs_year">%1$s vs last year</string>
+    <string name="no_data_day">No data for last day</string>
+    <string name="no_data_week">No data for last week</string>
+    <string name="no_data_month">No data for last month</string>
+    <string name="no_data_year">No data for last year</string>
+    <string name="total_spent">Total spent</string>
+    <string name="average_per_day">Avg %1$s / day</string>
+    <string name="spending_by_category">Spending by category</string>
+    <string name="total">Total</string>
+    <string name="chart_day">Today by category</string>
+    <string name="chart_week">Daily spending</string>
+    <string name="chart_month">Weekly spending</string>
+    <string name="chart_year">Monthly spending</string>
+    <string name="recent">Recent</string>
+    <string name="see_all_transactions">See all transactions</string>
+    <string name="generate_report">Generate report</string>
+    <string name="generate_report_desc">Export %1$s as a spreadsheet or a printable document.</string>
+    <string name="export_excel">Excel (.xlsx)</string>
+    <string name="export_pdf">PDF</string>
+    <string name="empty_title">No expenses yet</string>
+    <string name="empty_desc">Nothing recorded for %1$s. Add your first expense to see charts and reports.</string>
+    <string name="budget_set_hint">Set a monthly budget to see how much is left</string>
+    <string name="budget_set">Set</string>
+    <string name="budget_section">Budget</string>
+    <string name="budget_of">of %1$s</string>
+    <string name="budget_over">Over</string>
+    <string name="budget_all_on_track">All category budgets are on track</string>
+    <string name="budget_all">All budgets</string>
+    <string name="upcoming_week">Upcoming this week</string>
+    <string name="see_all_count">See all (%1$d)</string>
+    <string name="manage_recurring">Manage recurring</string>
+
+    <!-- Transactions -->
+    <string name="search_hint">Search title or note</string>
+    <string name="clear_search">Clear search</string>
+    <string name="filter_type">Type</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="filter_date">Date</string>
+    <string name="filter_custom">Custom: %1$s</string>
+    <string name="filter_custom_range">Custom range…</string>
+    <string name="filter_all_categories">All categories</string>
+    <string name="action_done">Done</string>
+    <string name="filter_amount">Amount</string>
+    <string name="sort_by">Sort by</string>
+    <string name="filter_category">Category</string>
+    <string name="filter_category_more">%1$s +%2$d</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="no_results_for">No results for \"%1$s\"</string>
+    <string name="no_results_filters">No transactions match these filters</string>
+    <string name="no_results_search_hint">Try other words, or widen the date range and filters.</string>
+    <string name="no_results_filters_hint">Try a wider date range, or remove a filter.</string>
+    <string name="amount_min_more_than_max">Minimum is more than maximum</string>
+    <string name="amount_min">Minimum</string>
+    <string name="amount_max">Maximum</string>
+    <string name="amount_no_limit_hint">Leave a field empty for no limit.</string>
+    <string name="amount_any">Any amount</string>
+    <string name="action_apply">Apply</string>
+    <plurals name="transactions_summary">
+        <item quantity="one">%1$d transaction · %2$s</item>
+        <item quantity="other">%1$d transactions · %2$s</item>
+    </plurals>
+
+    <!-- Add / edit expense -->
+    <string name="expense_edit_title">Edit expense</string>
+    <string name="action_delete">Delete</string>
+    <string name="cd_change_currency">Change currency</string>
+    <string name="expense_title_label">Title</string>
+    <string name="cd_pick_date">Pick date</string>
+    <string name="expense_note_label">Note (optional)</string>
+    <string name="save_changes">Save changes</string>
+    <string name="add_recurring_expense">Add recurring expense</string>
+    <string name="action_ok">OK</string>
+    <string name="paid_in">Paid in</string>
+    <string name="expense_delete_title">Delete expense?</string>
+    <string name="delete_permanently">\"%1$s\" will be removed permanently.</string>
+    <string name="repeat">Repeat</string>
+    <string name="repeat_added_automatically">Added automatically %1$s</string>
+    <string name="repeat_hint">For rent, bills, subscriptions…</string>
+    <string name="exchange_rate">Exchange rate</string>
+    <string name="exchange_rate_prefix">1 %1$s = </string>
+    <string name="exchange_rate_result">= %1$s in your home currency</string>
+    <string name="exchange_rate_hint">Rate from your bank, card statement or exchange receipt</string>
+    <string name="expense_from_recurring">Added automatically by a recurring expense. Edits here change only this one.</string>
+    <string name="action_manage">Manage</string>
+
+    <!-- Expense form errors -->
+    <string name="budget_warning_category">This puts %1$s over its %2$s budget by %3$s</string>
+    <string name="budget_warning_overall">This puts you over your %1$s monthly budget by %2$s</string>
+    <string name="error_title">Enter a title</string>
+    <string name="error_amount">Enter an amount greater than 0</string>
+    <string name="error_rate">Enter the exchange rate</string>
+
+    <!-- Recurring form -->
+    <string name="recurring_edit_title">Edit recurring</string>
+    <string name="recurring_new_title">New recurring expense</string>
+    <string name="recurring_title_hint">e.g. Rent, Netflix, EMI</string>
+    <string name="recurring_repeats">Repeats</string>
+    <string name="recurring_every">Every</string>
+    <string name="cd_less_often">Less often</string>
+    <string name="cd_more_apart">More apart</string>
+    <string name="recurring_next_payment">Next payment on</string>
+    <string name="recurring_first_payment">First payment on</string>
+    <string name="recurring_ends">Ends</string>
+    <string name="recurring_ends_on">Stops after the end date (e.g. a loan EMI)</string>
+    <string name="recurring_ends_never">Never — repeats until you delete it</string>
+    <string name="recurring_last_payment">Last payment on or before</string>
+    <string name="recurring_save">Save recurring expense</string>
+    <string name="recurring_delete_title">Delete recurring expense?</string>
+    <string name="recurring_delete_message">\"%1$s\" will no longer be added automatically. Expenses it already added stay in your history.</string>
+    <string name="recurring_paused_hint">Paused — resume it from the list to continue</string>
+    <string name="recurring_no_more">No more payments: the end date has passed</string>
+    <string name="recurring_next">Next: %1$s</string>
+    <string name="recurring_per_month">≈ %1$s per month</string>
+    <string name="recurring_edit_hint">Changes apply to future payments. Expenses already added are not changed.</string>
+    <plurals name="recurring_past_added">
+        <item quantity="one">%1$d expense for a past date will be added now</item>
+        <item quantity="other">%1$d expenses for past dates will be added now</item>
+    </plurals>
+    <plurals name="recurring_history">
+        <item quantity="one">Added %1$d time so far · %2$s</item>
+        <item quantity="other">Added %1$d times so far · %2$s</item>
+    </plurals>
+
+    <!-- Recurring form errors -->
+    <string name="error_date_after_last">Pick a date after the last payment (%1$s)</string>
+    <string name="error_end_date">End date must be after the start date</string>
+
+    <!-- Recurring list -->
+    <string name="recurring_list_title">Recurring expenses</string>
+    <string name="recurring_add">Add recurring</string>
+    <string name="recurring_fixed_costs">Fixed costs per month</string>
+    <string name="recurring_none_active">No active recurring expenses</string>
+    <string name="recurring_ended">Ended</string>
+    <string name="recurring_paused">Paused</string>
+    <string name="cd_resume">Resume %1$s</string>
+    <string name="cd_pause">Pause %1$s</string>
+    <string name="recurring_empty_title">No recurring expenses yet</string>
+    <string name="recurring_empty_desc">Add costs that repeat — rent, EMIs, phone recharge, Netflix — once, and MngExpense will add them for you automatically on the right day.</string>
+    <plurals name="recurring_active_count">
+        <item quantity="one">From %1$d active recurring expense</item>
+        <item quantity="other">From %1$d active recurring expenses</item>
+    </plurals>
+
+    <!-- Category errors -->
+    <string name="category_error_gone">This category no longer exists</string>
+    <string name="category_error_other">\"%1$s\" can\'t be deleted</string>
+    <string name="category_error_move_self">Pick another category for its expenses</string>
+    <string name="category_error_target_gone">That category no longer exists</string>
+
+    <!-- Category messages -->
+    <string name="category_added">Added \"%1$s\"</string>
+    <string name="category_deleted_moved">Deleted \"%1$s\" · moved to %2$s</string>
+    <string name="category_deleted">Deleted \"%1$s\"</string>
+    <string name="categories_restored">Built-in categories restored</string>
+    <string name="error_unknown">Something went wrong</string>
+
+    <!-- Categories screen -->
+    <string name="cd_more_options">More options</string>
+    <string name="categories_restore">Restore built-in categories</string>
+    <string name="categories_intro">Used for expenses, budgets, charts and reports. Tap a category to rename it or change its colour and icon. The order here is the order everywhere.</string>
+    <string name="category_edit_title">Edit category</string>
+    <string name="categories_restore_title">Restore built-in categories?</string>
+    <string name="categories_restore_message">Brings back built-in categories you deleted and resets the names, colours and order of the built-in ones. Categories you created stay, after them. No expense is changed.</string>
+    <string name="category_no_expenses">No expenses</string>
+    <string name="category_built_in">Built-in</string>
+    <string name="cd_options_for">Options for %1$s</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="category_delete_other">Delete (%1$s is always kept)</string>
+    <string name="category_delete_title">Delete \"%1$s\"?</string>
+    <string name="category_unused">No expense, recurring expense or budget uses it.</string>
+    <string name="category_move_to">%1$s will move to:</string>
+    <string name="list_two">%1$s and %2$s</string>
+    <string name="category_budget_removed">Its monthly budget of %1$s is removed.</string>
+
+    <!-- Budgets screen -->
+    <string name="budget_sum_over">Your category budgets add up to %1$s, more than the %2$s monthly budget.</string>
+    <string name="budget_categories">Category budgets</string>
+    <string name="cd_edit_monthly_budget">Edit monthly budget</string>
+    <string name="budget_overall_intro">Set one limit for all your spending. You\'ll see how much is left each month and get an alert at %1$d%% and when you go over.</string>
+    <string name="budget_spent_so_far">%1$s spent so far this month</string>
+    <string name="budget_set_monthly">Set monthly budget</string>
+    <string name="budget_spent_of">%1$s of %2$s</string>
+    <string name="budget_set_one">Set budget</string>
+    <string name="budget_spent_no_budget">%1$s spent this month · no budget</string>
+    <string name="budget_spent_of_left">%1$s of %2$s · %3$s</string>
+    <string name="budget_alerts">Budget alerts</string>
+    <string name="budget_alerts_desc">Notify me when a budget is %1$d%% used and when it\'s exceeded (once each per month)</string>
+    <string name="budget_notifications_off">Notifications are off for this app, so alerts can\'t be shown.</string>
+    <string name="action_allow">Allow</string>
+    <string name="budget_ask_overall">How much do you want to spend in total each month?</string>
+    <string name="budget_ask_category">How much do you want to spend on %1$s each month?</string>
+    <string name="budget_amount_per_month">Amount per month</string>
+    <string name="action_remove">Remove</string>
+
+    <!-- Budget notifications -->
+    <string name="budget_channel_desc">Tells you when a monthly budget is %1$d%% used or exceeded</string>
+    <string name="budget_notif_used_up">%1$s used up</string>
+    <string name="budget_notif_exceeded">%1$s exceeded</string>
+    <string name="budget_notif_spent_over">%1$s spent of %2$s in %3$s · over by %4$s</string>
+    <string name="budget_notif_spent">%1$s spent of %2$s in %3$s</string>
+    <string name="budget_notif_percent">%1$s: %2$d%% used</string>
+    <string name="budget_notif_left">%1$s left of %2$s for %3$s</string>
+
+    <!-- Recurring notifications -->
+    <string name="recurring_channel_desc">Shows recurring expenses that were added automatically</string>
+    <string name="recurring_notif_added">Added: %1$s</string>
+    <string name="recurring_notif_total">%1$s in total</string>
+    <string name="more_count">+%1$d more</string>
+    <plurals name="recurring_notif_added_count">
+        <item quantity="one">Added %1$d recurring expense</item>
+        <item quantity="other">Added %1$d recurring expenses</item>
+    </plurals>
+
+    <!-- Shake notifications -->
+    <string name="shake_notif_title">Shake to open is on</string>
+    <string name="shake_notif_text">Shake your phone to open the app</string>
+    <string name="shake_detected">Shake detected</string>
+    <string name="shake_detected_text">Tap to open the app</string>
+    <string name="shake_channel_service">Shake detection</string>
+    <string name="shake_channel_launch">Open on shake</string>
+
+    <!-- Quick Settings tile -->
+    <string name="tile_today">Today: %1$s</string>
+
+    <!-- Widget -->
+    <string name="widget_spent_today">Spent today</string>
+    <string name="widget_pie">Pie</string>
+    <string name="widget_bar">Bar</string>
+    <string name="widget_empty">No expenses yet today</string>
+    <string name="widget_empty_hint">Tap Add expense to log one</string>
+    <string name="widget_cd_pie">Pie chart of today\'s spending by category</string>
+    <string name="widget_cd_bar">Bar chart of today\'s spending by category</string>
+
+    <!-- Update errors -->
+    <string name="update_show_failed">Google Play couldn\'t show the update</string>
+
+    <!-- Excel report -->
+    <string name="report_amount_in">Amount (%1$s)</string>
+    <string name="report_note">Note</string>
+    <string name="report_amount_paid">Amount paid</string>
+    <string name="report_share">Share</string>
+
+    <!-- PDF report -->
+    <string name="report_page">Page %1$d</string>
+    <string name="report_generated">Generated %1$s</string>
+    <plurals name="report_total">
+        <item quantity="one">Total spent: %1$s   ·   %2$d transaction</item>
+        <item quantity="other">Total spent: %1$s   ·   %2$d transactions</item>
+    </plurals>
+
+    <!-- Report file -->
+    <string name="report_file_prefix">Expenses</string>
+    <string name="report_title">Expense report</string>
+
+    <!-- Language -->
+    <string name="language_title">Language</string>
+    <string name="language_system">Phone\'s language</string>
+    <string name="reminder_title">Daily reminder</string>
+    <string name="reminder_on_desc">Every day at %1$s, if you haven\'t added an expense for today</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_notif_title">Did you add today\'s expenses?</string>
+    <string name="reminder_notif_text">Tap to add one. It takes just a few seconds.</string>
+    <string name="reminder_channel_desc">A once-a-day reminder to add your expenses</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.common
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,7 +66,7 @@ fun CurrencyPickerDialog(
                 TopAppBar(
                     title = { Text(title) },
                     navigationIcon = {
-                        IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = "Close") }
+                        IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close)) }
                     }
                 )
             }
@@ -73,7 +75,7 @@ fun CurrencyPickerDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Search currency or code") },
+                    placeholder = { Text(stringResource(R.string.currency_search_hint)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.extraLarge,
@@ -81,17 +83,17 @@ fun CurrencyPickerDialog(
                 )
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (popular.isNotEmpty()) {
-                        item { SectionLabel("Popular") }
+                        item { SectionLabel(stringResource(R.string.currency_popular)) }
                         items(popular, key = { "p$it" }) { CurrencyRow(it, it == selected, locale) { onPick(it) } }
                     }
                     if (others.isNotEmpty()) {
-                        item { SectionLabel("All currencies") }
+                        item { SectionLabel(stringResource(R.string.currency_all)) }
                         items(others, key = { "a$it" }) { CurrencyRow(it, it == selected, locale) { onPick(it) } }
                     }
                     if (popular.isEmpty() && others.isEmpty()) {
                         item {
                             Text(
-                                "No currency matches \"$query\"",
+                                stringResource(R.string.currency_no_match, query),
                                 modifier = Modifier.padding(24.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -124,7 +126,7 @@ private fun CurrencyRow(code: String, selected: Boolean, locale: java.util.Local
             Text(currencySymbol(code), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (selected) {
                 Spacer(Modifier.width(12.dp))
-                Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.cd_selected), tint = MaterialTheme.colorScheme.primary)
             }
         }
         HorizontalDivider(Modifier.padding(start = 16.dp))

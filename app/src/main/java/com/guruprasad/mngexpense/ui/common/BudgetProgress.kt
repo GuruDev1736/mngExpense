@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.common
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,12 +40,11 @@ fun BudgetProgressBar(status: BudgetStatus, modifier: Modifier = Modifier, heigh
 
 /** "₹8,600 left · 12 days to go" / "Over by ₹1,200" / "₹2,000 under budget" (past month). */
 fun budgetLeftText(status: BudgetStatus): String = when {
-    status.left < 0 -> "Over by ${money(-status.left)}"
-    status.left == 0.0 -> "Budget used up"
-    !status.isCurrentMonth -> "${money(status.left)} under budget"
-    status.daysLeft == 0 -> "${money(status.left)} left · last day of the month"
-    status.daysLeft == 1 -> "${money(status.left)} left · 1 day to go"
-    else -> "${money(status.left)} left · ${status.daysLeft} days to go"
+    status.left < 0 -> AppText.get(R.string.budget_over_by, money(-status.left))
+    status.left == 0.0 -> AppText.get(R.string.budget_used_up)
+    !status.isCurrentMonth -> AppText.get(R.string.budget_under, money(status.left))
+    status.daysLeft == 0 -> AppText.get(R.string.budget_left_last_day, money(status.left))
+    else -> AppText.plural(R.plurals.budget_left_days, status.daysLeft, money(status.left), status.daysLeft)
 }
 
 /** Pace hint for the current month, or null when there is no projection yet. */
@@ -51,6 +52,6 @@ fun budgetPaceText(status: BudgetStatus): String? {
     val projected = status.projected ?: return null
     if (status.left < 0) return null // already over: the pace adds nothing
     val diff = projected - status.budget.amount
-    return if (diff > 0) "At this pace: about ${money(projected, rounded = true)} by month end (${money(diff, rounded = true)} over)"
-    else "On track: about ${money(projected, rounded = true)} by month end"
+    return if (diff > 0) AppText.get(R.string.budget_pace_over, money(projected, rounded = true), money(diff, rounded = true))
+    else AppText.get(R.string.budget_pace_on_track, money(projected, rounded = true))
 }

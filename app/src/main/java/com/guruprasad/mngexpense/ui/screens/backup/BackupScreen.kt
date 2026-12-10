@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -77,10 +79,10 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Backup & restore") },
+                title = { Text(stringResource(R.string.backup_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -104,9 +106,9 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
                         Icon(Icons.Filled.Backup, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Back up now", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.backup_now), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                state.lastBackupAt?.let { "Last backup: ${formatBackupTime(it)}" } ?: "No backup yet",
+                                state.lastBackupAt?.let { stringResource(R.string.backup_last, formatBackupTime(it)) } ?: stringResource(R.string.backup_none_yet),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -118,7 +120,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = vm::backupNow, enabled = state.hasAccess && !state.busy) { Text("Back up now") }
+                        Button(onClick = vm::backupNow, enabled = state.hasAccess && !state.busy) { Text(stringResource(R.string.backup_now)) }
                         if (state.busy) {
                             Spacer(Modifier.width(16.dp))
                             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
@@ -134,10 +136,10 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
                         Icon(Icons.Filled.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Scheduled backup", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.backup_scheduled), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                if (state.schedule == BackupSchedule.OFF) "Off: back up by hand with the button above"
-                                else "Runs in the background and updates the backup file with your latest data.",
+                                if (state.schedule == BackupSchedule.OFF) stringResource(R.string.backup_scheduled_off)
+                                else stringResource(R.string.backup_scheduled_on),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -160,14 +162,14 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
 
             // ---- Restore ----
             Spacer(Modifier.height(4.dp))
-            Text("Restore", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.backup_restore_section), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Restoring replaces everything in the app with the backup. The backup file itself is kept.",
+                stringResource(R.string.backup_restore_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (state.hasAccess && state.backups.isEmpty()) {
-                Text("No backups in ${state.folder} yet.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.backup_none_in, state.folder), style = MaterialTheme.typography.bodyMedium)
             }
             state.backups.forEach { entry ->
                 BackupRow(entry, enabled = !state.busy, onClick = { vm.pick(entry) })
@@ -176,10 +178,10 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
                 OutlinedButton(onClick = pickFolder, enabled = !state.busy) {
                     Icon(Icons.Filled.FolderOpen, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Find older backups…")
+                    Text(stringResource(R.string.backup_find_older))
                 }
                 Text(
-                    "Backups made before you reinstalled the app: choose the ${state.folder} folder once.",
+                    stringResource(R.string.backup_find_older_hint, state.folder),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -190,10 +192,10 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
             ) {
                 Icon(Icons.Filled.FileOpen, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Import a backup file…")
+                Text(stringResource(R.string.backup_import))
             }
             Text(
-                "For a backup copied from another phone or saved somewhere else.",
+                stringResource(R.string.backup_import_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -219,22 +221,19 @@ private fun AccessCard(hasAccess: Boolean, folder: String, onAllow: () -> Unit) 
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        if (hasAccess) "Backups are saved in $folder" else "Allow file access to back up",
+                        if (hasAccess) stringResource(R.string.backup_saved_in, folder) else stringResource(R.string.backup_allow_title),
                         style = MaterialTheme.typography.titleSmall
                     )
                     Text(
-                        if (hasAccess) "One backup file, updated with every backup. " +
-                            "This folder stays on your phone even if you uninstall the app. " +
-                            "When you install it again, MngExpense offers to restore your backup from there."
-                        else "Backups go to $folder, outside the app, so they survive an uninstall. " +
-                            "Android only lets the app use that folder with the storage permission.",
+                        if (hasAccess) stringResource(R.string.backup_access_on)
+                        else stringResource(R.string.backup_access_off, folder),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
             if (!hasAccess) {
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = onAllow) { Text("Allow access") }
+                Button(onClick = onAllow) { Text(stringResource(R.string.backup_allow)) }
             }
         }
     }
@@ -264,15 +263,17 @@ private fun ConfirmRestoreDialog(loaded: LoadedBackup, onConfirm: () -> Unit, on
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Restore, contentDescription = null) },
-        title = { Text("Restore this backup?") },
+        title = { Text(stringResource(R.string.restore_this_title)) },
         text = {
             Text(
-                "Made on ${formatBackupTime(b.createdAt)}: ${b.expenses.size} expenses, " +
-                    "${b.recurring.size} recurring expenses and ${b.budgets.size} budgets.\n\n" +
-                    "Everything currently in the app is replaced by this backup. The backup file is kept."
+                stringResource(
+                    R.string.restore_this_message,
+                    formatBackupTime(b.createdAt),
+                    backupContents(b.expenses.size, b.recurring.size, b.budgets.size)
+                )
             )
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Restore") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.restore_action)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }

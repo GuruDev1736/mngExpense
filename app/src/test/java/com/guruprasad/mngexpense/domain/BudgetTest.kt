@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.TestText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,6 +10,10 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class BudgetTest {
+    init {
+        TestText.install() // AppText reads the real English strings.xml
+    }
+
 
     private val nov = YearMonth.of(2026, 11)
     private val today = LocalDate.of(2026, 11, 18)

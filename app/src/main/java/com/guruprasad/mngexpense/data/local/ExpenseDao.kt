@@ -36,6 +36,14 @@ interface ExpenseDao {
     @Query("UPDATE expenses SET recurring_id = NULL WHERE recurring_id = :recurringId")
     suspend fun unlinkRecurring(recurringId: Long)
 
+    /** Number of different days with an expense the user added themselves (not recurring). */
+    @Query("SELECT COUNT(DISTINCT epoch_day) FROM expenses WHERE recurring_id IS NULL")
+    suspend fun manualDaysCount(): Int
+
+    /** Expenses the user added themselves (not recurring) dated [day]. */
+    @Query("SELECT COUNT(*) FROM expenses WHERE epoch_day = :day AND recurring_id IS NULL")
+    suspend fun manualCountOn(day: Long): Int
+
     // ---- Backup & restore ----
 
     @Query("SELECT * FROM expenses ORDER BY id")

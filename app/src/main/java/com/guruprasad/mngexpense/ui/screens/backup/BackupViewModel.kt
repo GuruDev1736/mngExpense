@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import com.guruprasad.mngexpense.R
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -80,7 +81,7 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
         val name = repository.backupNow()
         BackupNotifier.cancelFailed(app)
         refresh()
-        "Saved $name"
+        app.getString(R.string.backup_saved, name)
     }
 
     /** Android 11+: the user picked the backup folder: list the backups in it too. */
@@ -90,7 +91,7 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
             BackupStorage.list(app).size
         }
         refresh()
-        if (count == 0) "No MngExpense backup in that folder" else null
+        if (count == 0) app.getString(R.string.backup_none_in_folder) else null
     }
 
     /** Opens the restore confirmation for a backup from the list. */
@@ -113,7 +114,7 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
         runBusy {
             repository.restore(loaded)
             refresh() // the restore may have turned the schedule back on
-            "Backup restored: ${loaded.expenseCount} expenses"
+            app.resources.getQuantityString(R.plurals.backup_restored, loaded.expenseCount, loaded.expenseCount)
         }
     }
 
@@ -128,7 +129,7 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
                 block()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                if (e is InvalidBackupException) e.message else "Something went wrong: ${e.message ?: e.javaClass.simpleName}"
+                if (e is InvalidBackupException) e.message else app.getString(R.string.error_generic, e.message ?: e.javaClass.simpleName)
             }
             _state.update { it.copy(busy = false, message = message ?: it.message) }
         }

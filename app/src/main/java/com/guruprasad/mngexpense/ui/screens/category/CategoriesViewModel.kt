@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.category
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -56,10 +58,10 @@ class CategoriesViewModel(private val repository: CategoryRepository) : ViewMode
                 val editing = editor.editing
                 if (editing == null) repository.add(name, color, icon)
                 else repository.update(editing.key, name, color, icon)
-                _ui.update { it.copy(editor = null, message = if (editing == null) "Added \"$name\"" else null) }
+                _ui.update { it.copy(editor = null, message = if (editing == null) AppText.get(R.string.category_added, name) else null) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                _ui.update { it.copy(editor = editor.copy(saving = false, error = e.message ?: "Couldn't save")) }
+                _ui.update { it.copy(editor = editor.copy(saving = false, error = e.message ?: AppText.get(R.string.category_save_failed))) }
             }
         }
     }
@@ -81,14 +83,14 @@ class CategoriesViewModel(private val repository: CategoryRepository) : ViewMode
         run {
             repository.delete(request.category.key, request.moveTo)
             val moved = request.usage.expenses + request.usage.recurring
-            "Deleted \"${request.category.name}\"" +
-                if (moved > 0) " · moved to ${Category(request.moveTo).label}" else ""
+            if (moved > 0) AppText.get(R.string.category_deleted_moved, request.category.displayName, Category(request.moveTo).label)
+            else AppText.get(R.string.category_deleted, request.category.displayName)
         }
     }
 
     fun restoreDefaults() = run {
         repository.restoreDefaults()
-        "Built-in categories restored"
+        AppText.get(R.string.categories_restored)
     }
 
     fun messageShown() = _ui.update { it.copy(message = null) }
@@ -100,7 +102,7 @@ class CategoriesViewModel(private val repository: CategoryRepository) : ViewMode
                 block() as? String
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                e.message ?: "Something went wrong"
+                e.message ?: AppText.get(R.string.error_unknown)
             }
             if (message != null) _ui.update { it.copy(message = message) }
         }

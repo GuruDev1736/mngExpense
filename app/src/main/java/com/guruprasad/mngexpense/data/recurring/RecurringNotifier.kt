@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.recurring
 
+import com.guruprasad.mngexpense.util.AppText
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -21,8 +22,8 @@ object RecurringNotifier {
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
-            CHANNEL_ID, "Recurring expenses", NotificationManager.IMPORTANCE_LOW
-        ).apply { description = "Shows recurring expenses that were added automatically" }
+            CHANNEL_ID, context.getString(R.string.recurring_list_title), NotificationManager.IMPORTANCE_LOW
+        ).apply { description = context.getString(R.string.recurring_channel_desc) }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -37,14 +38,14 @@ object RecurringNotifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val total = added.sumOf { it.amount }
-        val title = if (added.size == 1) "Added: ${added[0].title}"
-        else "Added ${added.size} recurring expenses"
+        val title = if (added.size == 1) AppText.get(R.string.recurring_notif_added, added[0].title)
+        else context.resources.getQuantityString(R.plurals.recurring_notif_added_count, added.size, added.size)
         val text = if (added.size == 1) "${money(total)} · ${added[0].category.label}"
-        else "${money(total)} in total"
+        else AppText.get(R.string.recurring_notif_total, money(total))
 
         val inbox = NotificationCompat.InboxStyle()
         added.take(6).forEach { inbox.addLine("${it.title}  ${money(it.amount)}") }
-        if (added.size > 6) inbox.addLine("+${added.size - 6} more")
+        if (added.size > 6) inbox.addLine(AppText.get(R.string.more_count, added.size - 6))
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_recurring)

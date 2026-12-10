@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.recurring
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -85,11 +88,11 @@ fun RecurringListContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Recurring expenses") },
+                title = { Text(stringResource(R.string.recurring_list_title)) },
                 navigationIcon = {
                     // No arrow when shown as a tab of the bottom bar / side rail
                     if (onBack != null) IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -99,7 +102,7 @@ fun RecurringListContent(
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text("Add recurring") }
+                    text = { Text(stringResource(R.string.recurring_add)) }
                 )
             }
         }
@@ -142,7 +145,7 @@ private fun SummaryCard(state: RecurringListState) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text("Fixed costs per month", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.recurring_fixed_costs), style = MaterialTheme.typography.labelLarge)
             Text(
                 money(state.monthlyTotal, rounded = true),
                 style = MaterialTheme.typography.headlineSmall,
@@ -150,11 +153,8 @@ private fun SummaryCard(state: RecurringListState) {
                 modifier = Modifier.padding(vertical = 4.dp)
             )
             Text(
-                when (state.activeCount) {
-                    0 -> "No active recurring expenses"
-                    1 -> "From 1 active recurring expense"
-                    else -> "From ${state.activeCount} active recurring expenses"
-                },
+                if (state.activeCount == 0) stringResource(R.string.recurring_none_active)
+                else pluralStringResource(R.plurals.recurring_active_count, state.activeCount, state.activeCount),
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -169,9 +169,9 @@ private fun RecurringRow(
     onPausedChange: (Boolean) -> Unit
 ) {
     val status = when {
-        rule.hasEnded -> "Ended"
-        rule.paused -> "Paused"
-        else -> "Next: ${relativeDay(rule.nextDate!!, today)}"
+        rule.hasEnded -> stringResource(R.string.recurring_ended)
+        rule.paused -> stringResource(R.string.recurring_paused)
+        else -> stringResource(R.string.recurring_next, relativeDay(rule.nextDate!!, today))
     }
     Card(
         Modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -209,11 +209,13 @@ private fun RecurringRow(
             if (rule.hasEnded) {
                 Spacer(Modifier.width(52.dp)) // same width as a Switch, keeps amounts aligned
             } else {
+                val switchLabel = if (rule.paused) stringResource(R.string.cd_resume, rule.title)
+                else stringResource(R.string.cd_pause, rule.title)
                 Switch(
                     checked = !rule.paused,
                     onCheckedChange = { active -> onPausedChange(!active) },
                     modifier = Modifier.semantics {
-                        contentDescription = if (rule.paused) "Resume ${rule.title}" else "Pause ${rule.title}"
+                        contentDescription = switchLabel
                     }
                 )
             }
@@ -233,11 +235,10 @@ private fun EmptyRecurring(onAdd: () -> Unit) {
                 tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp)
             )
             Spacer(Modifier.height(12.dp))
-            Text("No recurring expenses yet", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.recurring_empty_title), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Add costs that repeat — rent, EMIs, phone recharge, Netflix — once, and MngExpense " +
-                    "will add them for you automatically on the right day.",
+                stringResource(R.string.recurring_empty_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -245,7 +246,7 @@ private fun EmptyRecurring(onAdd: () -> Unit) {
             Button(onClick = onAdd) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Add recurring expense")
+                Text(stringResource(R.string.add_recurring_expense))
             }
         }
     }

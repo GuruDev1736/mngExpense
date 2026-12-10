@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.TestText
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,6 +10,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CategoryTest {
+    init {
+        TestText.install() // AppText reads the real English strings.xml
+    }
+
 
     private val pets = CategoryInfo("c_pets", "Pets", 0xFF6D4C41, "pets", 7)
 

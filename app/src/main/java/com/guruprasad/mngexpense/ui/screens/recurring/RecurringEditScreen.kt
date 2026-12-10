@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.recurring
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import com.guruprasad.mngexpense.ui.common.CategoryChips
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.toggleable
@@ -74,7 +77,7 @@ import com.guruprasad.mngexpense.util.currencySymbol
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, d MMM yyyy")
+private val DATE_FORMAT: DateTimeFormatter get() = DateTimeFormatter.ofPattern("EEE, d MMM yyyy") // follows the language
 
 @Composable
 fun RecurringEditScreen(
@@ -131,16 +134,16 @@ fun RecurringEditContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.isEditing) "Edit recurring" else "New recurring expense") },
+                title = { Text(if (state.isEditing) stringResource(R.string.recurring_edit_title) else stringResource(R.string.recurring_new_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     if (state.isEditing) {
                         IconButton(onClick = { confirmDelete = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
                         }
                     }
                 }
@@ -165,7 +168,7 @@ fun RecurringEditContent(
             OutlinedTextField(
                 value = state.amount,
                 onValueChange = onAmountChange,
-                label = { Text("Amount") },
+                label = { Text(stringResource(R.string.filter_amount)) },
                 prefix = { Text(currencySymbol() + " ") },
                 isError = state.amountError != null,
                 supportingText = state.amountError?.let { { Text(it) } },
@@ -177,8 +180,8 @@ fun RecurringEditContent(
             OutlinedTextField(
                 value = state.title,
                 onValueChange = onTitleChange,
-                label = { Text("Title") },
-                placeholder = { Text("e.g. Rent, Netflix, EMI") },
+                label = { Text(stringResource(R.string.expense_title_label)) },
+                placeholder = { Text(stringResource(R.string.recurring_title_hint)) },
                 isError = state.titleError != null,
                 supportingText = state.titleError?.let { { Text(it) } },
                 singleLine = true,
@@ -189,11 +192,11 @@ fun RecurringEditContent(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text("Category", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.filter_category), style = MaterialTheme.typography.titleSmall)
             CategoryChips(selected = state.category, onSelect = onCategoryChange)
 
             // ---- Schedule ----
-            Text("Repeats", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.recurring_repeats), style = MaterialTheme.typography.titleSmall)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 Frequency.entries.forEachIndexed { i, f ->
                     SegmentedButton(
@@ -205,10 +208,10 @@ fun RecurringEditContent(
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Every", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.recurring_every), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.width(12.dp))
                 FilledTonalIconButton(onClick = { onEveryChange(state.every - 1) }, enabled = state.every > 1) {
-                    Icon(Icons.Filled.Remove, contentDescription = "Less often")
+                    Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.cd_less_often))
                 }
                 Text(
                     state.every.toString(),
@@ -219,14 +222,14 @@ fun RecurringEditContent(
                     onClick = { onEveryChange(state.every + 1) },
                     enabled = state.every < RecurringEditViewModel.MAX_EVERY
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = "More apart")
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.cd_more_apart))
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(state.frequency.unit(state.every), style = MaterialTheme.typography.bodyLarge)
             }
 
             DateField(
-                label = if (state.isEditing) "Next payment on" else "First payment on",
+                label = if (state.isEditing) stringResource(R.string.recurring_next_payment) else stringResource(R.string.recurring_first_payment),
                 date = state.startDate,
                 onClick = { pickStart = true },
                 error = state.startDateError
@@ -240,9 +243,9 @@ fun RecurringEditContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Ends", style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.recurring_ends), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        if (state.hasEndDate) "Stops after the end date (e.g. a loan EMI)" else "Never — repeats until you delete it",
+                        if (state.hasEndDate) stringResource(R.string.recurring_ends_on) else stringResource(R.string.recurring_ends_never),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -251,7 +254,7 @@ fun RecurringEditContent(
             }
             if (state.hasEndDate) {
                 DateField(
-                    label = "Last payment on or before",
+                    label = stringResource(R.string.recurring_last_payment),
                     date = state.endDate,
                     onClick = { pickEnd = true },
                     error = state.endDateError
@@ -261,7 +264,7 @@ fun RecurringEditContent(
             OutlinedTextField(
                 value = state.note,
                 onValueChange = onNoteChange,
-                label = { Text("Note (optional)") },
+                label = { Text(stringResource(R.string.expense_note_label)) },
                 minLines = 2,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth()
@@ -270,7 +273,7 @@ fun RecurringEditContent(
             PreviewCard(state, preview, history)
 
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
-                Text(if (state.isEditing) "Save changes" else "Save recurring expense")
+                Text(if (state.isEditing) stringResource(R.string.save_changes) else stringResource(R.string.recurring_save))
             }
         }
     }
@@ -294,17 +297,16 @@ fun RecurringEditContent(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete recurring expense?") },
+            title = { Text(stringResource(R.string.recurring_delete_title)) },
             text = {
                 Text(
-                    "\"${state.title}\" will no longer be added automatically. " +
-                        "Expenses it already added stay in your history."
+                    stringResource(R.string.recurring_delete_message, state.title)
                 )
             },
             confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Delete") }
+                TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
@@ -320,7 +322,7 @@ private fun DateField(label: String, date: LocalDate, onClick: () -> Unit, error
         supportingText = error?.let { { Text(it) } },
         trailingIcon = {
             IconButton(onClick = onClick) {
-                Icon(Icons.Filled.DateRange, contentDescription = "Pick date")
+                Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.cd_pick_date))
             }
         },
         modifier = Modifier.fillMaxWidth()
@@ -341,32 +343,31 @@ private fun PreviewCard(state: RecurringFormState, preview: RecurringPreview, hi
                 Text(preview.scheduleText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
                     when {
-                        state.paused -> "Paused — resume it from the list to continue"
-                        preview.nextDate == null -> "No more payments: the end date has passed"
-                        else -> "Next: ${preview.nextDate.format(DATE_FORMAT)}"
+                        state.paused -> stringResource(R.string.recurring_paused_hint)
+                        preview.nextDate == null -> stringResource(R.string.recurring_no_more)
+                        else -> stringResource(R.string.recurring_next, preview.nextDate.format(DATE_FORMAT))
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
                 if (preview.pastCount > 0) {
                     Text(
-                        if (preview.pastCount == 1) "1 expense for a past date will be added now"
-                        else "${preview.pastCount} expenses for past dates will be added now",
+                        pluralStringResource(R.plurals.recurring_past_added, preview.pastCount, preview.pastCount),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
                 }
                 preview.monthlyEquivalent?.let {
-                    Text("≈ ${money(it, rounded = true)} per month", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.recurring_per_month, money(it, rounded = true)), style = MaterialTheme.typography.bodySmall)
                 }
                 if (history != null && history.count > 0) {
                     Text(
-                        "Added ${history.count} ${if (history.count == 1) "time" else "times"} so far · ${money(history.total)}",
+                        pluralStringResource(R.plurals.recurring_history, history.count, history.count, money(history.total)),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
                 if (state.isEditing) {
                     Text(
-                        "Changes apply to future payments. Expenses already added are not changed.",
+                        stringResource(R.string.recurring_edit_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.75f)
                     )

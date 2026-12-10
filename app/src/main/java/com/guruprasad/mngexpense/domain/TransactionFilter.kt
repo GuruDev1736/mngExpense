@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
+import androidx.annotation.StringRes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
@@ -30,11 +33,11 @@ sealed interface DateFilter {
     }
 
     fun label(locale: Locale = Locale.getDefault()): String = when (this) {
-        AllTime -> "All time"
-        ThisMonth -> "This month"
-        LastMonth -> "Last month"
-        Last3Months -> "Last 3 months"
-        ThisYear -> "This year"
+        AllTime -> AppText.get(R.string.date_filter_all_time)
+        ThisMonth -> AppText.get(R.string.date_filter_this_month)
+        LastMonth -> AppText.get(R.string.date_filter_last_month)
+        Last3Months -> AppText.get(R.string.date_filter_last_3_months)
+        ThisYear -> AppText.get(R.string.date_filter_this_year)
         is Custom -> {
             val endText = end.format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
             if (start == end) endText
@@ -52,12 +55,16 @@ sealed interface DateFilter {
     }
 }
 
-enum class TransactionKind(val label: String) {
-    ALL("All"), RECURRING("Recurring only"), ONE_TIME("One-time only")
+enum class TransactionKind(@StringRes private val labelRes: Int) {
+    ALL(R.string.kind_all), RECURRING(R.string.kind_recurring), ONE_TIME(R.string.kind_one_time);
+
+    val label: String get() = AppText.get(labelRes)
 }
 
-enum class TransactionSort(val label: String) {
-    NEWEST("Newest first"), OLDEST("Oldest first"), HIGHEST("Highest amount"), LOWEST("Lowest amount")
+enum class TransactionSort(@StringRes private val labelRes: Int) {
+    NEWEST(R.string.sort_newest), OLDEST(R.string.sort_oldest), HIGHEST(R.string.sort_highest), LOWEST(R.string.sort_lowest);
+
+    val label: String get() = AppText.get(labelRes)
 }
 
 /**

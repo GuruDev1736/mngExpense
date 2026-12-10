@@ -17,8 +17,8 @@ android {
         applicationId = "com.guruprasad.mngexpense"
         minSdk = 24
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1"
+        versionCode = 4
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -34,6 +34,10 @@ android {
             // Debug crashes are reported too, to the separate ".debug" app in Firebase,
             // so they never mix with Play Store crashes. Set to false to turn this off.
             manifestPlaceholders["crashlyticsEnabled"] = true
+            // Pseudo-languages for testing translations: set the phone (or the app) to
+            // "English (XA)" to see every translated text accented and ~30% longer, so text
+            // still hard-coded in English and layouts too tight for Marathi/Hindi stand out
+            isPseudoLocalesEnabled = true
         }
         release {
             optimization {
@@ -43,6 +47,11 @@ android {
                 // superclass stayed behind → IllegalAccessError on every release launch.
             }
         }
+    }
+    lint {
+        // A string added in English but not translated into Marathi and Hindi stops the
+        // release build (lintVital runs fatal checks on every release build)
+        fatal += "MissingTranslation"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -77,6 +86,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
     implementation(libs.play.app.update) // Google Play in-app updates
+    implementation(libs.play.review) // Google Play in-app review ("Rate this app")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

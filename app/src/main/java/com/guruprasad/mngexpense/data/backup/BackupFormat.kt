@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.data.backup
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import com.guruprasad.mngexpense.data.local.BudgetAlertEntity
 import com.guruprasad.mngexpense.data.local.BudgetEntity
 import com.guruprasad.mngexpense.data.local.CategoryEntity
@@ -101,13 +103,13 @@ object BackupCodec {
         val backup = try {
             json.decodeFromString(BackupFile.serializer(), text)
         } catch (e: Exception) {
-            throw InvalidBackupException("This file isn't a MngExpense backup, or it is damaged.", e)
+            throw InvalidBackupException(AppText.get(R.string.backup_invalid_damaged), e)
         }
         if (backup.app != BackupFile.APP_ID) {
-            throw InvalidBackupException("This file isn't a MngExpense backup.")
+            throw InvalidBackupException(AppText.get(R.string.backup_invalid))
         }
         if (backup.version > BackupFile.CURRENT_VERSION) {
-            throw InvalidBackupException("This backup was made by a newer version of MngExpense. Update the app to restore it.")
+            throw InvalidBackupException(AppText.get(R.string.backup_invalid_newer))
         }
         return backup
     }

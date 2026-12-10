@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.TestText
 import com.guruprasad.mngexpense.util.compactMoney
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -7,6 +8,10 @@ import java.time.LocalDate
 import java.util.Locale
 
 class PeriodTest {
+    init {
+        TestText.install() // AppText reads the real English strings.xml
+    }
+
     private val fri = LocalDate.of(2026, 11, 13)
     private val en = Locale.ENGLISH
 

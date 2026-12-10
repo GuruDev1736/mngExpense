@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.data.export
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import java.io.OutputStream
 import java.time.LocalDate
 import java.util.Locale
@@ -43,9 +45,9 @@ object XlsxWriter {
         n++ // blank row
         val header = n
         rows.row(n++) {
-            text("A", "Date", S_BOLD); text("B", "Title", S_BOLD); text("C", "Category", S_BOLD)
-            text("D", "Amount (${r.currency})", S_BOLD); text("E", "Note", S_BOLD)
-            if (r.hasForeign) { text("F", "Paid in", S_BOLD); text("G", "Amount paid", S_BOLD) }
+            text("A", AppText.get(R.string.filter_date), S_BOLD); text("B", AppText.get(R.string.expense_title_label), S_BOLD); text("C", AppText.get(R.string.filter_category), S_BOLD)
+            text("D", AppText.get(R.string.report_amount_in, r.currency), S_BOLD); text("E", AppText.get(R.string.report_note), S_BOLD)
+            if (r.hasForeign) { text("F", AppText.get(R.string.paid_in), S_BOLD); text("G", AppText.get(R.string.report_amount_paid), S_BOLD) }
         }
         r.expenses.forEach { e ->
             rows.row(n++) {
@@ -56,7 +58,7 @@ object XlsxWriter {
         }
         val last = n - 1
         rows.row(n) {
-            text("C", "Total", S_BOLD)
+            text("C", AppText.get(R.string.total), S_BOLD)
             formula("D", if (last > header) "SUM(D${header + 1}:D$last)" else "0", r.total, S_BOLD_MONEY)
         }
         val widths = listOf(14.0, 32.0, 16.0, 14.0, 40.0) + if (r.hasForeign) listOf(10.0, 14.0) else emptyList()
@@ -66,14 +68,14 @@ object XlsxWriter {
     private fun summarySheet(r: ExpenseReport): String {
         val rows = StringBuilder()
         var n = 1
-        rows.row(n++) { text("A", "Category", S_BOLD); text("B", "Amount (${r.currency})", S_BOLD); text("C", "Share", S_BOLD) }
+        rows.row(n++) { text("A", AppText.get(R.string.filter_category), S_BOLD); text("B", AppText.get(R.string.report_amount_in, r.currency), S_BOLD); text("C", AppText.get(R.string.report_share), S_BOLD) }
         r.byCategory.forEach { (c, amount) ->
             rows.row(n++) {
                 text("A", c.label); number("B", amount, S_MONEY)
-                text("C", if (r.total > 0) "${(amount / r.total * 100).toInt()}%" else "0%")
+                text("C", AppText.get(R.string.percent, if (r.total > 0) (amount / r.total * 100).toInt() else 0))
             }
         }
-        rows.row(n) { text("A", "Total", S_BOLD); number("B", r.total, S_BOLD_MONEY) }
+        rows.row(n) { text("A", AppText.get(R.string.total), S_BOLD); number("B", r.total, S_BOLD_MONEY) }
         return sheet(rows, colWidths = listOf(18.0, 14.0, 10.0))
     }
 

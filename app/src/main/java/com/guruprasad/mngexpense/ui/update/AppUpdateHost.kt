@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.update
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -77,15 +79,15 @@ fun AppUpdateHost() {
                     TextButton(
                         onClick = updates::completeUpdate,
                         colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor)
-                    ) { Text("Restart") }
+                    ) { Text(stringResource(R.string.update_restart)) }
                 },
                 dismissAction = {
                     IconButton(onClick = { hidden = true }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Later", tint = SnackbarDefaults.dismissActionContentColor)
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.update_later), tint = SnackbarDefaults.dismissActionContentColor)
                     }
                 }
             ) {
-                Text("Update downloaded. Restart MngExpense to use the new version.")
+                Text(stringResource(R.string.update_downloaded))
             }
         }
     }

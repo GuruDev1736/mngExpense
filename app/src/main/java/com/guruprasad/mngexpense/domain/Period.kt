@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
+import androidx.annotation.StringRes
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -8,7 +11,11 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
-enum class TimeFilter(val title: String) { DAY("Day"), WEEK("Week"), MONTH("Month"), YEAR("Year") }
+enum class TimeFilter(@StringRes private val titleRes: Int) {
+    DAY(R.string.period_day), WEEK(R.string.period_week), MONTH(R.string.period_month), YEAR(R.string.period_year);
+
+    val title: String get() = AppText.get(titleRes)
+}
 
 /** One bar in a bar chart. */
 data class Bucket(val label: String, val amount: Double)
@@ -70,7 +77,7 @@ data class Period(val filter: TimeFilter, val start: LocalDate, val endExclusive
         TimeFilter.MONTH -> {
             val weeks = ((start.lengthOfMonth() - 1) / 7) + 1
             (1..weeks).map { w ->
-                Bucket("Wk $w", expenses.filter { (it.date.dayOfMonth - 1) / 7 + 1 == w }.sumOf { it.amount })
+                Bucket(AppText.get(R.string.period_week_short, w), expenses.filter { (it.date.dayOfMonth - 1) / 7 + 1 == w }.sumOf { it.amount })
             }
         }
         TimeFilter.YEAR -> (1..12).map { m ->

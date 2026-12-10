@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.budget
 
+import com.guruprasad.mngexpense.util.AppText
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -24,8 +25,8 @@ object BudgetNotifier {
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
-            CHANNEL_ID, "Budget alerts", NotificationManager.IMPORTANCE_DEFAULT
-        ).apply { description = "Tells you when a monthly budget is 80% used or exceeded" }
+            CHANNEL_ID, context.getString(R.string.budget_alerts), NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = context.getString(R.string.budget_channel_desc, BudgetAlerts.WARNING_PERCENT) }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -60,12 +61,13 @@ object BudgetNotifier {
         val s = alert.status
         val monthName = s.month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
         return if (alert.percent >= BudgetAlerts.LIMIT_PERCENT) {
-            val title = if (s.left == 0.0) "${s.budget.label} used up" else "${s.budget.label} exceeded"
-            val over = if (s.left < 0) " · over by ${money(-s.left)}" else ""
-            title to "${money(s.spent)} spent of ${money(s.budget.amount)} in $monthName$over"
+            val title = if (s.left == 0.0) AppText.get(R.string.budget_notif_used_up, s.budget.label) else AppText.get(R.string.budget_notif_exceeded, s.budget.label)
+            val text = if (s.left < 0) AppText.get(R.string.budget_notif_spent_over, money(s.spent), money(s.budget.amount), monthName, money(-s.left))
+            else AppText.get(R.string.budget_notif_spent, money(s.spent), money(s.budget.amount), monthName)
+            title to text
         } else {
-            "${s.budget.label}: ${s.percent}% used" to
-                "${money(s.left)} left of ${money(s.budget.amount)} for $monthName"
+            AppText.get(R.string.budget_notif_percent, s.budget.label, s.percent) to
+                AppText.get(R.string.budget_notif_left, money(s.left), money(s.budget.amount), monthName)
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.data.export
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -18,7 +20,7 @@ object PdfWriter {
     private const val MARGIN = 40f
     private const val ROW_H = 20f
 
-    private val dateFmt = DateTimeFormatter.ofPattern("dd MMM yyyy")
+    private val dateFmt get() = DateTimeFormatter.ofPattern("dd MMM yyyy") // follows the language
 
     fun write(report: ExpenseReport, out: OutputStream) {
         val doc = PdfDocument()
@@ -43,18 +45,18 @@ object PdfWriter {
             pageNo++
             page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNo).create())
             y = MARGIN
-            page.canvas.drawText("Page $pageNo", PAGE_W - MARGIN - 40, PAGE_H - 20f, sub)
+            page.canvas.drawText(AppText.get(R.string.report_page, pageNo), PAGE_W - MARGIN - 40, PAGE_H - 20f, sub)
         }
 
         fun ensureSpace(h: Float) { if (y + h > PAGE_H - MARGIN) newPage() }
 
         fun tableHeader() {
             val c = page.canvas
-            c.drawText("Date", xDate, y, bold)
-            c.drawText("Title", xTitle, y, bold)
-            c.drawText("Category", xCat, y, bold)
+            c.drawText(AppText.get(R.string.filter_date), xDate, y, bold)
+            c.drawText(AppText.get(R.string.expense_title_label), xTitle, y, bold)
+            c.drawText(AppText.get(R.string.filter_category), xCat, y, bold)
             bold.textAlign = Paint.Align.RIGHT
-            c.drawText("Amount", xAmountRight, y, bold)
+            c.drawText(AppText.get(R.string.filter_amount), xAmountRight, y, bold)
             bold.textAlign = Paint.Align.LEFT
             c.drawLine(MARGIN, y + 6, PAGE_W - MARGIN, y + 6, line)
             y += ROW_H
@@ -65,15 +67,15 @@ object PdfWriter {
         y += 10
         c0.drawText(report.title, MARGIN, y, title); y += 20
         c0.drawText(report.periodLabel, MARGIN, y, sub); y += 14
-        c0.drawText("Generated ${LocalDate.now().format(dateFmt)}", MARGIN, y, sub); y += 28
+        c0.drawText(AppText.get(R.string.report_generated, LocalDate.now().format(dateFmt)), MARGIN, y, sub); y += 28
 
         // ---- Summary ----
-        c0.drawText("Total spent: ${money(report.total, report.currency)}   ·   ${report.expenses.size} transactions", MARGIN, y, bold)
+        c0.drawText(AppText.plural(R.plurals.report_total, report.expenses.size, money(report.total, report.currency), report.expenses.size), MARGIN, y, bold)
         y += ROW_H
         report.byCategory.forEach { (cat, amount) ->
             ensureSpace(ROW_H)
             val pct = if (report.total > 0) (amount / report.total * 100).toInt() else 0
-            page.canvas.drawText("${cat.label}  ($pct%)", MARGIN + 10, y, body)
+            page.canvas.drawText("${cat.label}  (" + AppText.get(R.string.percent, pct) + ")", MARGIN + 10, y, body)
             body.textAlign = Paint.Align.RIGHT
             page.canvas.drawText(money(amount, report.currency), MARGIN + 260, y, body)
             body.textAlign = Paint.Align.LEFT
@@ -100,7 +102,7 @@ object PdfWriter {
         }
         ensureSpace(ROW_H)
         page.canvas.drawLine(MARGIN, y - 12, PAGE_W - MARGIN, y - 12, line)
-        page.canvas.drawText("Total", xCat, y, bold)
+        page.canvas.drawText(AppText.get(R.string.total), xCat, y, bold)
         bold.textAlign = Paint.Align.RIGHT
         page.canvas.drawText(money(report.total, report.currency), xAmountRight, y, bold)
 

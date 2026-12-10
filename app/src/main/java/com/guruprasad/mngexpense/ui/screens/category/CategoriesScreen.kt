@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.category
 
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,16 +82,16 @@ fun CategoriesScreen(onBack: () -> Unit, vm: CategoriesViewModel = viewModel(fac
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Categories") },
+                title = { Text(stringResource(R.string.categories_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back)) }
                 },
                 actions = {
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More options") }
+                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.cd_more_options)) }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text("Restore built-in categories") },
+                                text = { Text(stringResource(R.string.categories_restore)) },
                                 leadingIcon = { Icon(Icons.Filled.Restore, contentDescription = null) },
                                 onClick = {
                                     menuOpen = false
@@ -104,7 +107,7 @@ fun CategoriesScreen(onBack: () -> Unit, vm: CategoriesViewModel = viewModel(fac
             ExtendedFloatingActionButton(
                 onClick = vm::startCreate,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("New category") }
+                text = { Text(stringResource(R.string.category_new_title)) }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }
@@ -122,8 +125,7 @@ fun CategoriesScreen(onBack: () -> Unit, vm: CategoriesViewModel = viewModel(fac
         ) {
             item {
                 Text(
-                    "Used for expenses, budgets, charts and reports. Tap a category to rename it or change " +
-                        "its colour and icon. The order here is the order everywhere.",
+                    stringResource(R.string.categories_intro),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -147,8 +149,8 @@ fun CategoriesScreen(onBack: () -> Unit, vm: CategoriesViewModel = viewModel(fac
     ui.editor?.let { editor ->
         val editing = editor.editing
         CategoryEditorDialog(
-            title = if (editing == null) "New category" else "Edit category",
-            initialName = editing?.name ?: "",
+            title = if (editing == null) stringResource(R.string.category_new_title) else stringResource(R.string.category_edit_title),
+            initialName = editing?.displayName ?: "",
             initialColor = editing?.color ?: freeColor(rows),
             initialIcon = editing?.icon ?: "category",
             editingKey = editing?.key,
@@ -167,20 +169,19 @@ fun CategoriesScreen(onBack: () -> Unit, vm: CategoriesViewModel = viewModel(fac
         AlertDialog(
             onDismissRequest = { confirmRestore = false },
             icon = { Icon(Icons.Filled.Restore, contentDescription = null) },
-            title = { Text("Restore built-in categories?") },
+            title = { Text(stringResource(R.string.categories_restore_title)) },
             text = {
                 Text(
-                    "Brings back built-in categories you deleted and resets the names, colours and order of the " +
-                        "built-in ones. Categories you created stay, after them. No expense is changed."
+                    stringResource(R.string.categories_restore_message)
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmRestore = false
                     vm.restoreDefaults()
-                }) { Text("Restore") }
+                }) { Text(stringResource(R.string.restore_action)) }
             },
-            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
@@ -206,39 +207,37 @@ private fun CategoryListRow(
     ListItem(
         modifier = modifier.clickable(onClick = onEdit),
         leadingContent = { CategoryBadge(categoryIcon(info.icon), Color(info.color)) },
-        headlineContent = { Text(info.name) },
+        headlineContent = { Text(info.displayName) },
         supportingContent = {
             Text(
-                when (row.expenses) {
-                    0 -> "No expenses"
-                    1 -> "1 expense"
-                    else -> "${row.expenses} expenses"
-                } + if (info.isBuiltIn) " · Built-in" else ""
+                (if (row.expenses == 0) stringResource(R.string.category_no_expenses)
+                else pluralStringResource(R.plurals.count_expenses, row.expenses, row.expenses)) +
+                    if (info.isBuiltIn) " · " + stringResource(R.string.category_built_in) else ""
             )
         },
         trailingContent = {
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Options for ${info.name}") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.cd_options_for, info.displayName)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Edit") },
+                        text = { Text(stringResource(R.string.action_edit)) },
                         leadingIcon = { Icon(Icons.Filled.Edit, null) },
                         onClick = { menu = false; onEdit() }
                     )
                     DropdownMenuItem(
-                        text = { Text("Move up") },
+                        text = { Text(stringResource(R.string.action_move_up)) },
                         leadingIcon = { Icon(Icons.Filled.ArrowUpward, null) },
                         enabled = !isFirst,
                         onClick = { menu = false; onMove(-1) }
                     )
                     DropdownMenuItem(
-                        text = { Text("Move down") },
+                        text = { Text(stringResource(R.string.action_move_down)) },
                         leadingIcon = { Icon(Icons.Filled.ArrowDownward, null) },
                         enabled = !isLast,
                         onClick = { menu = false; onMove(1) }
                     )
                     DropdownMenuItem(
-                        text = { Text(if (info.canDelete) "Delete" else "Delete (Other is always kept)") },
+                        text = { Text(if (info.canDelete) stringResource(R.string.action_delete) else stringResource(R.string.category_delete_other, info.displayName)) },
                         leadingIcon = { Icon(Icons.Filled.Delete, null) },
                         enabled = info.canDelete,
                         onClick = { menu = false; onDelete() }
@@ -257,36 +256,36 @@ private fun DeleteCategoryDialog(
     onDismiss: () -> Unit
 ) {
     val usage = request.usage
-    val name = request.category.name
+    val name = request.category.displayName
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-        title = { Text("Delete \"$name\"?") },
+        title = { Text(stringResource(R.string.category_delete_title, name)) },
         text = {
             Column {
                 if (!usage.isUsed) {
-                    Text("No expense, recurring expense or budget uses it.")
+                    Text(stringResource(R.string.category_unused))
                     return@Column
                 }
                 val parts = buildList {
-                    if (usage.expenses > 0) add(if (usage.expenses == 1) "1 expense" else "${usage.expenses} expenses")
-                    if (usage.recurring > 0) add(if (usage.recurring == 1) "1 recurring expense" else "${usage.recurring} recurring expenses")
+                    if (usage.expenses > 0) add(pluralStringResource(R.plurals.count_expenses, usage.expenses, usage.expenses))
+                    if (usage.recurring > 0) add(pluralStringResource(R.plurals.count_recurring, usage.recurring, usage.recurring))
                 }
                 if (parts.isNotEmpty()) {
-                    Text("${parts.joinToString(" and ")} will move to:")
+                    Text(stringResource(R.string.category_move_to, if (parts.size == 2) stringResource(R.string.list_two, parts[0], parts[1]) else parts.single()))
                     Spacer(Modifier.height(8.dp))
                     MoveToPicker(selected = request.moveTo, exclude = request.category.key, onSelect = onMoveToChange)
                 }
                 usage.budget?.let {
                     Spacer(Modifier.height(12.dp))
-                    Text("Its monthly budget of ${money(it)} is removed.")
+                    Text(stringResource(R.string.category_budget_removed, money(it)))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
 

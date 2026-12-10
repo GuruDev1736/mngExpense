@@ -1,14 +1,19 @@
 package com.guruprasad.mngexpense.data.backup
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
+import androidx.annotation.StringRes
 import android.content.Context
 import androidx.core.content.edit
 
 /** How often the scheduled backup runs. */
-enum class BackupSchedule(val label: String, val days: Long) {
-    OFF("Off", 0),
-    DAILY("Daily", 1),
-    WEEKLY("Weekly", 7),
-    MONTHLY("Monthly", 30);
+enum class BackupSchedule(@StringRes private val labelRes: Int, val days: Long) {
+    OFF(R.string.schedule_off, 0),
+    DAILY(R.string.frequency_daily, 1),
+    WEEKLY(R.string.frequency_weekly, 7),
+    MONTHLY(R.string.frequency_monthly, 30);
+
+    val label: String get() = AppText.get(labelRes)
 
     companion object {
         fun fromName(name: String?) = entries.firstOrNull { it.name == name } ?: OFF

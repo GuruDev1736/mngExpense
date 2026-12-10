@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.expense
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -118,8 +120,8 @@ class ExpenseEditViewModel(
             original = old
         ) ?: return null
         val b = warning.budget
-        return if (b.category != null) "This puts ${b.category.label} over its ${money(b.amount)} budget by ${money(warning.overBy)}"
-        else "This puts you over your ${money(b.amount)} monthly budget by ${money(warning.overBy)}"
+        return if (b.category != null) AppText.get(R.string.budget_warning_category, b.category.label, money(b.amount), money(warning.overBy))
+        else AppText.get(R.string.budget_warning_overall, money(b.amount), money(warning.overBy))
     }
 
     init {
@@ -176,10 +178,10 @@ class ExpenseEditViewModel(
     fun save() {
         val s = _state.value
         val amount = s.amount.toDoubleOrNull()
-        val titleError = if (s.title.isBlank()) "Enter a title" else null
-        val amountError = if (amount == null || amount <= 0) "Enter an amount greater than 0" else null
+        val titleError = if (s.title.isBlank()) AppText.get(R.string.error_title) else null
+        val amountError = if (amount == null || amount <= 0) AppText.get(R.string.error_amount) else null
         val rate = s.rate.toDoubleOrNull()
-        val rateError = if (s.isForeign && (rate == null || rate <= 0)) "Enter the exchange rate" else null
+        val rateError = if (s.isForeign && (rate == null || rate <= 0)) AppText.get(R.string.error_rate) else null
         if (titleError != null || amountError != null || rateError != null) {
             _state.update { it.copy(titleError = titleError, amountError = amountError, rateError = rateError) }
             return
@@ -203,6 +205,12 @@ class ExpenseEditViewModel(
                 repository.save(expense)
             }
             _state.update { it.copy(finished = true) }
+            // Today's expense is in: the "Did you add today's expenses?" reminder is no longer needed
+            if (expense.date == LocalDate.now()) {
+                app?.let { com.guruprasad.mngexpense.data.reminder.DailyReminder.dismiss(it) }
+            }
+            // Saved without problems: a good moment to maybe ask for a Play rating
+            (app as? MngExpenseApp)?.appReview?.onHappyMoment()
         }
     }
 

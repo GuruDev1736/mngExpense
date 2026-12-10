@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.recurring
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -151,12 +153,12 @@ class RecurringEditViewModel(
     fun save() {
         val s = _state.value
         val amount = s.amount.toDoubleOrNull()
-        val titleError = if (s.title.isBlank()) "Enter a title" else null
-        val amountError = if (amount == null || amount <= 0) "Enter an amount greater than 0" else null
+        val titleError = if (s.title.isBlank()) AppText.get(R.string.error_title) else null
+        val amountError = if (amount == null || amount <= 0) AppText.get(R.string.error_amount) else null
         val startDateError = s.minStartDate?.takeIf { s.startDate.isBefore(it) }?.let {
-            "Pick a date after the last payment (${it.minusDays(1).format(java.time.format.DateTimeFormatter.ofPattern("d MMM"))})"
+            AppText.get(R.string.error_date_after_last, it.minusDays(1).format(java.time.format.DateTimeFormatter.ofPattern("d MMM")))
         }
-        val endDateError = if (s.hasEndDate && s.endDate.isBefore(s.startDate)) "End date must be after the start date" else null
+        val endDateError = if (s.hasEndDate && s.endDate.isBefore(s.startDate)) AppText.get(R.string.error_end_date) else null
         if (titleError != null || amountError != null || startDateError != null || endDateError != null) {
             _state.update {
                 it.copy(titleError = titleError, amountError = amountError, startDateError = startDateError, endDateError = endDateError)

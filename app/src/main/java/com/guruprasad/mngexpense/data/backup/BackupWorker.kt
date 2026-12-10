@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.backup
 
+import com.guruprasad.mngexpense.R
 import android.content.Context
 import android.util.Log
 import androidx.work.Constraints
@@ -20,7 +21,7 @@ class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         if (!BackupStorage.hasAccess(ctx)) {
             // Android 7–10 only (11+ needs no permission). Retrying can't help until the user
             // allows file access: tell them instead
-            val message = "File access was turned off, so the scheduled backup couldn't be saved."
+            val message = ctx.getString(R.string.backup_worker_no_access)
             BackupPrefs.recordError(ctx, message)
             BackupNotifier.notifyFailed(ctx, message)
             return Result.success()
@@ -31,7 +32,7 @@ class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             Result.success()
         } catch (e: Exception) {
             Log.e(TAG, "Scheduled backup failed", e)
-            BackupPrefs.recordError(ctx, "The scheduled backup couldn't be saved: ${e.message ?: e.javaClass.simpleName}")
+            BackupPrefs.recordError(ctx, ctx.getString(R.string.backup_worker_failed, e.message ?: e.javaClass.simpleName))
             if (runAttemptCount < 3) Result.retry()
             else {
                 BackupNotifier.notifyFailed(ctx, BackupPrefs.lastError(ctx).orEmpty())

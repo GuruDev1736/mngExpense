@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.TestText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -8,6 +9,10 @@ import java.time.LocalDate
 import java.util.Locale
 
 class RecurringExpenseTest {
+    init {
+        TestText.install() // AppText reads the real English strings.xml
+    }
+
 
     private fun rule(
         start: LocalDate,

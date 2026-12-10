@@ -464,6 +464,41 @@ Every permission is optional. Apart from notifications and storage, they are all
 
 ---
 
+## ⏰ Daily reminder
+
+**Always on:** one notification a day, *"Did you add today's expenses?"*, at **12 PM**. The time can be changed in **Settings → Daily reminder**. On Android 13+ the app asks for the notification permission once, at the first launch. To silence it, turn off its *Daily reminder* notification category in the phone's settings.
+
+- **Only if needed:** if you've already added an expense for today, no notification. Adding one also removes a reminder that's showing.
+- **Tap it** to go straight to *Add expense*.
+- **Battery-friendly:** an inexact alarm (no special permission). Android may deliver it a minute or two late. It's set again after a reboot, an app update, or a clock/time-zone change.
+- Code: `data/reminder/DailyReminder.kt`.
+
+## ⭐ Rating prompt
+
+MngExpense asks for a Google Play rating with Google's **in-app review** card (the user rates without leaving the app), only at a good moment:
+
+- **Just after an expense is saved**, never after an error, and never more than 3 times, at least 120 days apart.
+- **Only active users:** expenses added on **7 different days** (recurring ones don't count) and the app installed for **7+ days**.
+- **Only Play Store installs.** Google Play also decides on its own whether the card really appears, so it may not show every time.
+
+Rules: `data/review/ReviewPolicy.kt` (unit-tested). To test the card, install through a Play **internal testing** track; it doesn't appear for builds installed from Android Studio.
+
+## 🌐 Languages
+
+MngExpense is available in **English, मराठी (Marathi) and हिंदी (Hindi)**.
+
+- **Settings → Language**: *Phone's language*, English, मराठी or हिंदी. The app switches at once, notifications and the widget included.
+- On **Android 13+** the language is also in the phone's **Settings → Apps → MngExpense → Language** (Android's per-app language); both always show the same choice.
+- **Numbers are always written 1 2 3**, even in Marathi, where Android would otherwise use Devanagari digits (१ २ ३): amounts are easier to read and type.
+- **Built-in categories** (Food, Transport…) show in the chosen language; categories you created or renamed keep your name.
+
+### For developers
+
+- All text lives in `res/values/strings.xml` (English), `values-mr/` and `values-hi/`. Screens use `stringResource()`; code outside the screens (notifications, widget, exports, category names) uses `AppText`, which unit tests point at the real English `strings.xml`.
+- A string that isn't translated into both languages **fails the release build** (`MissingTranslation` is fatal in `lint {}`).
+- **Pseudo-languages** are on in debug builds: set the debug app to *English (XA)* (`adb shell cmd locale set-app-locales com.guruprasad.mngexpense.debug --locales en-XA`). Every translated text shows accented and ~30% longer in [brackets], so text still hard-coded in English and layouts too tight for longer languages stand out.
+- Store listing, translated, with release notes: [`docs/play/store-listing.md`](docs/play/store-listing.md).
+
 ## 🗺 Roadmap
 
 - [x] Add / edit / delete expenses
@@ -479,6 +514,7 @@ Every permission is optional. Apart from notifications and storage, they are all
 - [x] 💾 Backup & restore
 - [x] 🏷️ Custom categories
 - [x] 💱 Multiple currencies
+- [x] 🌐 English, मराठी and हिंदी
 
 ---
 

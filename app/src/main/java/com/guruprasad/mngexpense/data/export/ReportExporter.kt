@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.export
 
+import com.guruprasad.mngexpense.R
 import com.guruprasad.mngexpense.util.AppCurrency
 import android.content.Context
 import android.net.Uri
@@ -21,15 +22,15 @@ class ReportExporter(
 ) {
     /** Suggested file name, e.g. "Expenses_November_2026.pdf". */
     fun fileName(period: Period, format: ExportFormat): String =
-        "Expenses_" + period.label().replace(Regex("[^A-Za-z0-9]+"), "_").trim('_') + "." + format.extension
+        context.getString(R.string.report_file_prefix) + "_" + period.label().replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), "_").trim('_') + "." + format.extension
 
     /** Writes the report for [period] to [uri] (from the system "Save as" picker). */
     suspend fun export(period: Period, format: ExportFormat, uri: Uri) = withContext(Dispatchers.IO) {
         val expenses = repository.observeBetween(period.start, period.endExclusive).first()
             .sortedWith(compareBy({ it.date }, { it.id }))
-        val report = ExpenseReport("Expense report", period.label(), expenses, AppCurrency.code)
+        val report = ExpenseReport(context.getString(R.string.report_title), period.label(), expenses, AppCurrency.code)
         val out = context.contentResolver.openOutputStream(uri, "wt")
-            ?: throw IOException("Could not open $uri")
+            ?: throw IOException(context.getString(R.string.backup_error_open))
         out.use {
             when (format) {
                 ExportFormat.EXCEL -> XlsxWriter.write(report, it)

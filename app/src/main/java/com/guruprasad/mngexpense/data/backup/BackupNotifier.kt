@@ -18,8 +18,8 @@ object BackupNotifier {
 
     private fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val channel = NotificationChannel(CHANNEL_ID, "Backups", NotificationManager.IMPORTANCE_DEFAULT)
-            .apply { description = "Tells you when a scheduled backup couldn't be saved" }
+        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.backup_channel), NotificationManager.IMPORTANCE_DEFAULT)
+            .apply { description = context.getString(R.string.backup_channel_desc) }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -34,7 +34,7 @@ object BackupNotifier {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_backup)
-            .setContentTitle("Backup failed")
+            .setContentTitle(context.getString(R.string.backup_failed_title))
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setContentIntent(open)

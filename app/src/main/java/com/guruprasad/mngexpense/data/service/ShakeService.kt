@@ -68,8 +68,8 @@ class ShakeService : Service() {
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_shake)
-            .setContentTitle("Shake to open is on")
-            .setContentText("Shake your phone to open the app")
+            .setContentTitle(getString(R.string.shake_notif_title))
+            .setContentText(getString(R.string.shake_notif_text))
             .setContentIntent(openApp)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -112,8 +112,8 @@ class ShakeService : Service() {
         )
         val n = NotificationCompat.Builder(this, CHANNEL_LAUNCH)
             .setSmallIcon(R.drawable.ic_stat_shake)
-            .setContentTitle("Shake detected")
-            .setContentText("Tap to open the app")
+            .setContentTitle(getString(R.string.shake_detected))
+            .setContentText(getString(R.string.shake_detected_text))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -148,11 +148,11 @@ class ShakeService : Service() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return // channels need API 26
             val nm = ctx.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_SERVICE, "Shake detection", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel(CHANNEL_SERVICE, ctx.getString(R.string.shake_channel_service), NotificationManager.IMPORTANCE_LOW)
                     .apply { setShowBadge(false) }
             )
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_LAUNCH, "Open on shake", NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(CHANNEL_LAUNCH, ctx.getString(R.string.shake_channel_launch), NotificationManager.IMPORTANCE_HIGH)
                     .apply { lockscreenVisibility = Notification.VISIBILITY_PUBLIC }
             )
         }

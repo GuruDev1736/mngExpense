@@ -1,5 +1,9 @@
 package com.guruprasad.mngexpense.ui.screens.transactions
 
+import androidx.compose.ui.res.pluralStringResource
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -163,11 +167,11 @@ fun TransactionsContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Transactions") },
+                title = { Text(stringResource(R.string.tab_transactions)) },
                 navigationIcon = {
                     // No arrow when shown as a tab of the bottom bar / side rail
                     if (onBack != null) IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -178,12 +182,12 @@ fun TransactionsContent(
             OutlinedTextField(
                 value = filter.query,
                 onValueChange = onQueryChange,
-                placeholder = { Text("Search title or note") },
+                placeholder = { Text(stringResource(R.string.search_hint)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (filter.query.isNotEmpty()) {
                         IconButton(onClick = { onQueryChange("") }) {
-                            Icon(Icons.Filled.Clear, contentDescription = "Clear search")
+                            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search))
                         }
                     }
                 },
@@ -210,7 +214,7 @@ fun TransactionsContent(
                 DropChip(categoryChipLabel(filter.categories), filter.categories.isNotEmpty()) { sheet = Sheet.CATEGORY }
                 DropChip(amountChipLabel(filter), filter.minAmount != null || filter.maxAmount != null) { sheet = Sheet.AMOUNT }
                 DropChip(
-                    if (filter.kind == TransactionKind.ALL) "Type" else filter.kind.label,
+                    if (filter.kind == TransactionKind.ALL) stringResource(R.string.filter_type) else filter.kind.label,
                     filter.kind != TransactionKind.ALL
                 ) { sheet = Sheet.TYPE }
                 FilterChip(
@@ -223,7 +227,7 @@ fun TransactionsContent(
                     InputChip(
                         selected = false,
                         onClick = onClearFilters,
-                        label = { Text("Clear filters") },
+                        label = { Text(stringResource(R.string.clear_filters)) },
                         trailingIcon = { Icon(Icons.Filled.Close, contentDescription = null, Modifier.size(18.dp)) }
                     )
                 }
@@ -241,7 +245,7 @@ fun TransactionsContent(
                 ) {
                     item(key = "summary") {
                         Text(
-                            "${state.count} ${if (state.count == 1) "transaction" else "transactions"} · ${money(state.total)}",
+                            pluralStringResource(R.plurals.transactions_summary, state.count, state.count, money(state.total)),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -271,16 +275,16 @@ fun TransactionsContent(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     when (sheet) {
         null -> Unit
-        Sheet.DATE -> FilterSheet("Date", sheetState, onDismiss = { sheet = null }) {
+        Sheet.DATE -> FilterSheet(stringResource(R.string.filter_date), sheetState, onDismiss = { sheet = null }) {
             DateFilter.presets.forEach { d ->
                 RadioRow(d.label(locale), selected = filter.date == d) { onDateChange(d); sheet = null }
             }
             RadioRow(
-                if (filter.date is DateFilter.Custom) "Custom: ${filter.date.label(locale)}" else "Custom range…",
+                if (filter.date is DateFilter.Custom) stringResource(R.string.filter_custom, filter.date.label(locale)) else stringResource(R.string.filter_custom_range),
                 selected = filter.date is DateFilter.Custom
             ) { sheet = null; pickRange = true }
         }
-        Sheet.CATEGORY -> FilterSheet("Categories", sheetState, onDismiss = { sheet = null }) {
+        Sheet.CATEGORY -> FilterSheet(stringResource(R.string.categories_title), sheetState, onDismiss = { sheet = null }) {
             Category.entries.forEach { c ->
                 val checked = c in filter.categories
                 Row(
@@ -300,19 +304,19 @@ fun TransactionsContent(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { onCategoriesChange(emptySet()) }, Modifier.weight(1f)) { Text("All categories") }
-                Button(onClick = { sheet = null }, Modifier.weight(1f)) { Text("Done") }
+                OutlinedButton(onClick = { onCategoriesChange(emptySet()) }, Modifier.weight(1f)) { Text(stringResource(R.string.filter_all_categories)) }
+                Button(onClick = { sheet = null }, Modifier.weight(1f)) { Text(stringResource(R.string.action_done)) }
             }
         }
-        Sheet.AMOUNT -> FilterSheet("Amount", sheetState, onDismiss = { sheet = null }) {
+        Sheet.AMOUNT -> FilterSheet(stringResource(R.string.filter_amount), sheetState, onDismiss = { sheet = null }) {
             AmountRangeEditor(filter.minAmount, filter.maxAmount) { min, max -> onAmountChange(min, max); sheet = null }
         }
-        Sheet.TYPE -> FilterSheet("Type", sheetState, onDismiss = { sheet = null }) {
+        Sheet.TYPE -> FilterSheet(stringResource(R.string.filter_type), sheetState, onDismiss = { sheet = null }) {
             TransactionKind.entries.forEach { k ->
                 RadioRow(k.label, selected = filter.kind == k) { onKindChange(k); sheet = null }
             }
         }
-        Sheet.SORT -> FilterSheet("Sort by", sheetState, onDismiss = { sheet = null }) {
+        Sheet.SORT -> FilterSheet(stringResource(R.string.sort_by), sheetState, onDismiss = { sheet = null }) {
             TransactionSort.entries.forEach { s ->
                 RadioRow(s.label, selected = filter.sort == s) { onSortChange(s); sheet = null }
             }
@@ -340,11 +344,11 @@ private fun DropChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 private fun categoryChipLabel(categories: Set<Category>): String = when (categories.size) {
-    0 -> "Category"
+    0 -> AppText.get(R.string.filter_category)
     1 -> categories.first().label
     else -> {
         val first = categories.minBy { it.order } // a deleted category may still be in the filter
-        "${first.label} +${categories.size - 1}"
+        AppText.get(R.string.filter_category_more, first.label, categories.size - 1)
     }
 }
 
@@ -352,14 +356,14 @@ private fun amountChipLabel(f: TransactionFilter): String = when {
     f.minAmount != null && f.maxAmount != null -> "${money(f.minAmount)} – ${money(f.maxAmount)}"
     f.minAmount != null -> "≥ ${money(f.minAmount)}"
     f.maxAmount != null -> "≤ ${money(f.maxAmount)}"
-    else -> "Amount"
+    else -> AppText.get(R.string.filter_amount)
 }
 
 @Composable
 private fun DayHeader(date: LocalDate, total: Double, today: LocalDate, locale: Locale) {
     val label = when (date) {
-        today -> "Today"
-        today.minusDays(1) -> "Yesterday"
+        today -> stringResource(R.string.day_today)
+        today.minusDays(1) -> stringResource(R.string.day_yesterday)
         else -> date.format(
             DateTimeFormatter.ofPattern(if (date.year == today.year) "EEE, d MMM" else "EEE, d MMM yyyy", locale)
         )
@@ -394,24 +398,24 @@ private fun NoResults(filter: TransactionFilter, onClearFilters: () -> Unit, onC
         )
         Text(
             when {
-                filter.isDefault -> "No expenses yet"
-                filter.query.isNotBlank() -> "No results for \"${filter.query.trim()}\""
-                else -> "No transactions match these filters"
+                filter.isDefault -> stringResource(R.string.empty_title)
+                filter.query.isNotBlank() -> stringResource(R.string.no_results_for, filter.query.trim())
+                else -> stringResource(R.string.no_results_filters)
             },
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
         )
         if (!filter.isDefault) {
             Text(
-                if (filter.query.isNotBlank()) "Try other words, or widen the date range and filters."
-                else "Try a wider date range, or remove a filter.",
+                if (filter.query.isNotBlank()) stringResource(R.string.no_results_search_hint)
+                else stringResource(R.string.no_results_filters_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (filter.query.isNotEmpty()) OutlinedButton(onClick = onClearSearch) { Text("Clear search") }
-                if (filter.activeFilterCount > 0) Button(onClick = onClearFilters) { Text("Clear filters") }
+                if (filter.query.isNotEmpty()) OutlinedButton(onClick = onClearSearch) { Text(stringResource(R.string.clear_search)) }
+                if (filter.activeFilterCount > 0) Button(onClick = onClearFilters) { Text(stringResource(R.string.clear_filters)) }
             }
         }
     }
@@ -457,7 +461,7 @@ private fun AmountRangeEditor(min: Double?, max: Double?, onApply: (Double?, Dou
     var maxText by rememberSaveable { mutableStateOf(max?.let(::formatAmount) ?: "") }
     val minValue = minText.toDoubleOrNull()
     val maxValue = maxText.toDoubleOrNull()
-    val error = if (minValue != null && maxValue != null && minValue > maxValue) "Minimum is more than maximum" else null
+    val error = if (minValue != null && maxValue != null && minValue > maxValue) stringResource(R.string.amount_min_more_than_max) else null
     val amountInput = Regex("""\d{0,9}(\.\d{0,2})?""")
 
     Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -465,7 +469,7 @@ private fun AmountRangeEditor(min: Double?, max: Double?, onApply: (Double?, Dou
             OutlinedTextField(
                 value = minText,
                 onValueChange = { if (it.isEmpty() || amountInput.matches(it)) minText = it },
-                label = { Text("Minimum") },
+                label = { Text(stringResource(R.string.amount_min)) },
                 prefix = { Text(currencySymbol() + " ") },
                 singleLine = true,
                 isError = error != null,
@@ -475,7 +479,7 @@ private fun AmountRangeEditor(min: Double?, max: Double?, onApply: (Double?, Dou
             OutlinedTextField(
                 value = maxText,
                 onValueChange = { if (it.isEmpty() || amountInput.matches(it)) maxText = it },
-                label = { Text("Maximum") },
+                label = { Text(stringResource(R.string.amount_max)) },
                 prefix = { Text(currencySymbol() + " ") },
                 singleLine = true,
                 isError = error != null,
@@ -484,14 +488,14 @@ private fun AmountRangeEditor(min: Double?, max: Double?, onApply: (Double?, Dou
             )
         }
         Text(
-            error ?: "Leave a field empty for no limit.",
+            error ?: stringResource(R.string.amount_no_limit_hint),
             style = MaterialTheme.typography.bodySmall,
             color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = { onApply(null, null) }, Modifier.weight(1f)) { Text("Any amount") }
+            OutlinedButton(onClick = { onApply(null, null) }, Modifier.weight(1f)) { Text(stringResource(R.string.amount_any)) }
             Button(onClick = { onApply(minValue, maxValue) }, enabled = error == null, modifier = Modifier.weight(1f)) {
-                Text("Apply")
+                Text(stringResource(R.string.action_apply))
             }
         }
     }
@@ -526,9 +530,9 @@ private fun DateRangeDialog(
                     onDismiss()
                 },
                 enabled = state.selectedStartDateMillis != null
-            ) { Text("Apply") }
+            ) { Text(stringResource(R.string.action_apply)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } }
     ) {
         DateRangePicker(state, modifier = Modifier.height(500.dp))
     }

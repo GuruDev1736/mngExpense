@@ -40,7 +40,7 @@ class QuickAddTileService : TileService() {
                 .observeBetween(today, today.plusDays(1))
                 .first()
                 .sumOf { it.amount }
-            updateTile(subtitle = "Today: ${money(total)}")
+            updateTile(subtitle = getString(R.string.tile_today, money(total)))
         }
     }
 

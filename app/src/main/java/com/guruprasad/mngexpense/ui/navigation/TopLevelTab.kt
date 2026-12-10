@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.navigation
 
+import com.guruprasad.mngexpense.R
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
@@ -28,17 +30,17 @@ import com.guruprasad.mngexpense.TransactionsRoute
  * foldables and in landscape. Everything else lives under [SETTINGS].
  */
 enum class TopLevelTab(
-    val label: String,
+    @StringRes val label: Int,
     val icon: ImageVector,
     val selectedIcon: ImageVector,
     /** The screen the tab opens. */
     val root: NavKey
 ) {
-    HOME("Home", Icons.Outlined.Home, Icons.Filled.Home, DashboardRoute),
-    TRANSACTIONS("Transactions", Icons.AutoMirrored.Outlined.ReceiptLong, Icons.AutoMirrored.Filled.ReceiptLong, TransactionsRoute()),
-    BUDGETS("Budgets", Icons.Outlined.Savings, Icons.Filled.Savings, BudgetsRoute),
-    RECURRING("Recurring", Icons.Outlined.EventRepeat, Icons.Filled.EventRepeat, RecurringListRoute),
-    SETTINGS("Settings", Icons.Outlined.Settings, Icons.Filled.Settings, SettingsRoute);
+    HOME(R.string.tab_home, Icons.Outlined.Home, Icons.Filled.Home, DashboardRoute),
+    TRANSACTIONS(R.string.tab_transactions, Icons.AutoMirrored.Outlined.ReceiptLong, Icons.AutoMirrored.Filled.ReceiptLong, TransactionsRoute()),
+    BUDGETS(R.string.tab_budgets, Icons.Outlined.Savings, Icons.Filled.Savings, BudgetsRoute),
+    RECURRING(R.string.tab_recurring, Icons.Outlined.EventRepeat, Icons.Filled.EventRepeat, RecurringListRoute),
+    SETTINGS(R.string.tab_settings, Icons.Outlined.Settings, Icons.Filled.Settings, SettingsRoute);
 
     companion object {
         /** The tab a screen belongs to (highlighted while it shows), or null for a full-screen form. */

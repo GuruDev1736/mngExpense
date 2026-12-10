@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -12,7 +14,8 @@ data class Budget(val category: Category?, val amount: Double) {
     val key: String get() = keyOf(category)
 
     /** "Monthly budget" / "Food budget" — used in titles and notifications. */
-    val label: String get() = category?.let { "${it.label} budget" } ?: "Monthly budget"
+    val label: String
+        get() = category?.let { AppText.get(R.string.budget_label_category, it.label) } ?: AppText.get(R.string.budget_label_overall)
 
     companion object {
         const val OVERALL_KEY = "OVERALL"

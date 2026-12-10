@@ -1,11 +1,16 @@
 package com.guruprasad.mngexpense
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.util.AppLanguage
+import android.content.res.Configuration
 import android.app.Application
 import android.util.Log
 import androidx.glance.appwidget.updateAll
 import com.guruprasad.mngexpense.data.update.AppUpdates
+import com.guruprasad.mngexpense.data.review.AppReview
 import com.guruprasad.mngexpense.data.backup.BackupRepository
 import com.guruprasad.mngexpense.data.backup.BackupWorker
+import com.guruprasad.mngexpense.data.reminder.DailyReminder
 import com.guruprasad.mngexpense.data.budget.BudgetNotifier
 import com.guruprasad.mngexpense.data.export.ReportExporter
 import com.guruprasad.mngexpense.data.local.AppDatabase
@@ -65,6 +70,11 @@ class MngExpenseApp : Application() {
     /** Google Play in-app updates. */
     val appUpdates: AppUpdates by lazy { AppUpdates(this) }
 
+    /** Google Play in-app review: asks active users for a rating at a good moment. */
+    val appReview: AppReview by lazy {
+        AppReview(this, database.expenseDao(), isFromPlay = { appUpdates.isFromPlay })
+    }
+
     val backupRepository: BackupRepository by lazy {
         BackupRepository(this, database, categoryRepository, onRestored = {
             onExpensesChanged()
@@ -80,6 +90,8 @@ class MngExpenseApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppLanguage.applyToApp(this) // first: the app's language (Android 7–12; 13+ does it itself)
+        AppText.init(this) // much of the app reads text through it
         AppCurrency.code = CurrencyPrefs.homeCurrency(this)
         // Categories are needed by nearly everything (screens, widget, notifications): load them
         // before anything else runs. A small table; this also opens the database early.
@@ -94,6 +106,12 @@ class MngExpenseApp : Application() {
         // before the worker could tell the user.
         RecurringWorker.schedule(this)
         BackupWorker.apply(this)
+        DailyReminder.schedule(this) // "Did you add today's expenses?", if the user turned it on
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.applyToApp(this) // a rotation etc. resets the app's resources to the phone's language
     }
 
     /** Shows "80% used" / "exceeded" notifications for budgets that just crossed a threshold. */

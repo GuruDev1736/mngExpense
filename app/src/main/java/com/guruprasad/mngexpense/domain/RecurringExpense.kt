@@ -1,5 +1,9 @@
 package com.guruprasad.mngexpense.domain
 
+import com.guruprasad.mngexpense.util.AppText
+import com.guruprasad.mngexpense.R
+import androidx.annotation.StringRes
+import androidx.annotation.PluralsRes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -7,13 +11,17 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** How often a recurring expense repeats. The enum name is what gets stored in the database. */
-enum class Frequency(val label: String, private val unit: String) {
-    DAILY("Daily", "day"),
-    WEEKLY("Weekly", "week"),
-    MONTHLY("Monthly", "month"),
-    YEARLY("Yearly", "year");
+enum class Frequency(@StringRes private val labelRes: Int, @PluralsRes private val unitRes: Int) {
+    DAILY(R.string.frequency_daily, R.plurals.frequency_unit_day),
+    WEEKLY(R.string.frequency_weekly, R.plurals.frequency_unit_week),
+    MONTHLY(R.string.frequency_monthly, R.plurals.frequency_unit_month),
+    YEARLY(R.string.frequency_yearly, R.plurals.frequency_unit_year);
 
-    fun unit(count: Int) = if (count == 1) unit else "${unit}s"
+    /** "Daily", "Weekly"… */
+    val label: String get() = AppText.get(labelRes)
+
+    /** "day" / "days" for [count]. */
+    fun unit(count: Int) = AppText.plural(unitRes, count)
 
     companion object {
         fun fromName(name: String): Frequency = entries.firstOrNull { it.name == name } ?: MONTHLY
@@ -126,12 +134,13 @@ data class RecurringExpense(
 
     /** e.g. "Every month on the 1st", "Every 2 weeks on Monday", "Every year on 5 Mar". */
     fun scheduleText(locale: Locale = Locale.getDefault()): String {
-        val head = if (every == 1) "Every ${frequency.unit(1)}" else "Every $every ${frequency.unit(every)}"
+        val head = if (every == 1) AppText.get(R.string.schedule_every_one, frequency.unit(1))
+        else AppText.get(R.string.schedule_every_n, every, frequency.unit(every))
         return when (frequency) {
             Frequency.DAILY -> head
-            Frequency.WEEKLY -> "$head on ${startDate.dayOfWeek.getDisplayName(TextStyle.FULL, locale)}"
-            Frequency.MONTHLY -> "$head on the ${ordinal(startDate.dayOfMonth)}"
-            Frequency.YEARLY -> "$head on ${startDate.format(DateTimeFormatter.ofPattern("d MMM", locale))}"
+            Frequency.WEEKLY -> AppText.get(R.string.schedule_on_weekday, head, startDate.dayOfWeek.getDisplayName(TextStyle.FULL, locale))
+            Frequency.MONTHLY -> AppText.get(R.string.schedule_on_day_of_month, head, ordinal(startDate.dayOfMonth))
+            Frequency.YEARLY -> AppText.get(R.string.schedule_on_date, head, startDate.format(DateTimeFormatter.ofPattern("d MMM", locale)))
         }
     }
 
@@ -139,11 +148,12 @@ data class RecurringExpense(
         /** Safety cap for one catch-up run (e.g. a daily rule started years ago). */
         const val MAX_CATCH_UP = 1000
 
+        /** "1st", "22nd"… in English; other languages write the day their own way (see strings.xml). */
         fun ordinal(n: Int): String {
-            val suffix = if (n % 100 in 11..13) "th" else when (n % 10) {
-                1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th"
+            val res = if (n % 100 in 11..13) R.string.ordinal_th else when (n % 10) {
+                1 -> R.string.ordinal_st; 2 -> R.string.ordinal_nd; 3 -> R.string.ordinal_rd; else -> R.string.ordinal_th
             }
-            return "$n$suffix"
+            return AppText.get(res, n)
         }
     }
 }

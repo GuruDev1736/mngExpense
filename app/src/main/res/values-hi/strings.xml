@@ -480,4 +480,12 @@
     <string name="reminder_notif_title">क्या आपने आज के खर्च जोड़े?</string>
     <string name="reminder_notif_text">जोड़ने के लिए टैप करें. बस कुछ सेकंड लगते हैं.</string>
     <string name="reminder_channel_desc">खर्च जोड़ने का दिन में एक बार रिमाइंडर</string>
+    <string name="summary_title">%1$s: आपने %2$s खर्च किए</string>
+    <string name="summary_less">%2$s से %1$d%% कम</string>
+    <string name="summary_more">%2$s से %1$d%% ज़्यादा</string>
+    <string name="summary_same">%1$s जितना ही</string>
+    <string name="summary_top">सबसे ज़्यादा %1$s पर (%2$s)</string>
+    <string name="summary_tap">पैसा कहाँ गया, देखने के लिए टैप करें</string>
+    <string name="summary_channel">मासिक सारांश</string>
+    <string name="summary_channel_desc">हर महीने की 1 तारीख़ को पिछले महीने का खर्च</string>
 </resources>

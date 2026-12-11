@@ -571,4 +571,12 @@
     <string name="reminder_notif_title">Did you add today\'s expenses?</string>
     <string name="reminder_notif_text">Tap to add one. It takes just a few seconds.</string>
     <string name="reminder_channel_desc">A once-a-day reminder to add your expenses</string>
+    <string name="summary_title">%1$s: you spent %2$s</string>
+    <string name="summary_less">%1$d%% less than %2$s</string>
+    <string name="summary_more">%1$d%% more than %2$s</string>
+    <string name="summary_same">About the same as %1$s</string>
+    <string name="summary_top">most on %1$s (%2$s)</string>
+    <string name="summary_tap">Tap to see where it went</string>
+    <string name="summary_channel">Monthly summary</string>
+    <string name="summary_channel_desc">Last month\'s spending, on the 1st of each month</string>
 </resources>

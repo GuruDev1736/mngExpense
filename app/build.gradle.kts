@@ -87,6 +87,9 @@ dependencies {
     implementation(libs.firebase.crashlytics)
     implementation(libs.play.app.update) // Google Play in-app updates
     implementation(libs.play.review) // Google Play in-app review ("Rate this app")
+    // Not used directly: Google Play services (via Firebase and Play libraries) still ask for
+    // fragment 1.1.0, which Play Console flags as outdated. This lifts it to a current version.
+    implementation(libs.androidx.fragment)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

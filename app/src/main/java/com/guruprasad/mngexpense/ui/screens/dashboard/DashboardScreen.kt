@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.ui.screens.dashboard
 
+import kotlin.math.roundToInt
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
@@ -115,6 +116,15 @@ fun DashboardScreen(
     val context = LocalContext.current
     val resources = LocalResources.current // text that follows a change of language
     val snackbar = remember { SnackbarHostState() }
+
+    // Opened from the monthly summary notification: show that month, once
+    val requestedMonth by DashboardMonthRequest.month.collectAsStateWithLifecycle()
+    LaunchedEffect(requestedMonth) {
+        requestedMonth?.let {
+            viewModel.showMonth(it)
+            DashboardMonthRequest.month.value = null
+        }
+    }
 
     // System "Save as" pickers — one per file type
     val saveExcel = rememberLauncherForActivityResult(
@@ -259,7 +269,7 @@ fun DashboardContent(
             // ---- Summary tiles ----
             item {
                 val change = state.changePercent?.let {
-                    val change = (if (it >= 0) "▲ " else "▼ ") + stringResource(R.string.percent, abs(it).toInt())
+                    val change = (if (it >= 0) "▲ " else "▼ ") + stringResource(R.string.percent, abs(it).roundToInt())
                     when (filter) {
                         TimeFilter.DAY -> stringResource(R.string.change_vs_day, change)
                         TimeFilter.WEEK -> stringResource(R.string.change_vs_week, change)

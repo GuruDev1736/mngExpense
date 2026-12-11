@@ -473,6 +473,17 @@ Every permission is optional. Apart from notifications and storage, they are all
 - **Battery-friendly:** an inexact alarm (no special permission). Android may deliver it a minute or two late. It's set again after a reboot, an app update, or a clock/time-zone change.
 - Code: `data/reminder/DailyReminder.kt`.
 
+## 📊 Monthly summary
+
+On the **1st of each month** (with the daily 12 PM alarm), one notification about the month that just ended:
+
+> **November: you spent ₹18,400**
+> 12% less than October · most on Food (₹6,200)
+
+- Tapping it opens the dashboard **on that month**.
+- Shown once per month; if the phone was off on the 1st, it comes the next day instead. Nothing is shown for a month with no expenses, and the first one comes the month after installing.
+- Code: `data/summary/MonthlySummary.kt` (unit-tested). It has its own notification category (*Monthly summary*), so it can be turned off separately from the daily reminder.
+
 ## ⭐ Rating prompt
 
 MngExpense asks for a Google Play rating with Google's **in-app review** card (the user rates without leaving the app), only at a good moment:

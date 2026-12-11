@@ -16,6 +16,7 @@ import androidx.core.content.edit
 import com.guruprasad.mngexpense.MainActivity
 import com.guruprasad.mngexpense.MngExpenseApp
 import com.guruprasad.mngexpense.R
+import com.guruprasad.mngexpense.data.summary.MonthlySummary
 import com.guruprasad.mngexpense.util.AppText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -123,7 +124,10 @@ object DailyReminder {
     fun dismiss(context: Context) = NotificationManagerCompat.from(context).cancel(NOTIF_ID)
 }
 
-/** The alarm went off: remind if nothing was added for today, then set tomorrow's alarm. */
+/**
+ * The alarm went off: remind if nothing was added for today, show last month's summary if one is
+ * due, then set tomorrow's alarm.
+ */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as? MngExpenseApp ?: return
@@ -135,6 +139,12 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (!addedToday) DailyReminder.notify(app)
             } catch (e: Exception) {
                 Log.w("ReminderReceiver", "Reminder check failed", e)
+            }
+            try {
+                // On the 1st (or the first day after it): last month's summary
+                MonthlySummary.maybeNotify(app, app.database.expenseDao())
+            } catch (e: Exception) {
+                Log.w("ReminderReceiver", "Monthly summary failed", e)
             } finally {
                 DailyReminder.schedule(app) // tomorrow's
                 result.finish()

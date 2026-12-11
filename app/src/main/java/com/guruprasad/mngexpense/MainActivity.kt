@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense
 
+import java.time.YearMonth
+import com.guruprasad.mngexpense.ui.screens.dashboard.DashboardMonthRequest
 import com.guruprasad.mngexpense.util.AppLanguage
 import androidx.compose.ui.res.stringResource
 import android.app.KeyguardManager
@@ -104,6 +106,12 @@ class MainActivity : ComponentActivity() {
             ACTION_OPEN_RECURRING -> RecurringListRoute
             ACTION_OPEN_BUDGETS -> BudgetsRoute
             ACTION_OPEN_BACKUP -> BackupRoute
+            ACTION_OPEN_MONTH -> {
+                // Monthly summary notification: the dashboard on that month
+                intent.getStringExtra(EXTRA_MONTH)?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+                    ?.let { DashboardMonthRequest.month.value = it }
+                DashboardRoute
+            }
             else -> return
         }
         navRequest = NavRequest(route, ++navRequestCount)
@@ -114,6 +122,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_RECURRING = "com.guruprasad.mngexpense.action.OPEN_RECURRING"
         const val ACTION_OPEN_BUDGETS = "com.guruprasad.mngexpense.action.OPEN_BUDGETS"
         const val ACTION_OPEN_BACKUP = "com.guruprasad.mngexpense.action.OPEN_BACKUP"
+        const val ACTION_OPEN_MONTH = "com.guruprasad.mngexpense.action.OPEN_MONTH"
+        private const val EXTRA_MONTH = "month" // "2026-11"
 
         /** Must match android:shortcutId in res/xml/shortcuts.xml */
         const val SHORTCUT_ADD_EXPENSE = "add_expense"
@@ -134,6 +144,13 @@ class MainActivity : ComponentActivity() {
         fun budgetsIntent(context: Context): Intent =
             Intent(context, MainActivity::class.java)
                 .setAction(ACTION_OPEN_BUDGETS)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        /** Opens the app on the dashboard, showing [month]. */
+        fun monthIntent(context: Context, month: YearMonth): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_OPEN_MONTH)
+                .putExtra(EXTRA_MONTH, month.toString())
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         /** Opens the app on the "Backup & restore" screen. */

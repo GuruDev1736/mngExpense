@@ -72,6 +72,14 @@ data class DashboardUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
+/**
+ * A month the dashboard should show, set when the monthly summary notification is tapped. The
+ * dashboard shows it once and clears it.
+ */
+object DashboardMonthRequest {
+    val month = MutableStateFlow<YearMonth?>(null)
+}
+
 class DashboardViewModel(
     private val repository: ExpenseRepository,
     private val exporter: ReportExporter? = null,
@@ -143,6 +151,11 @@ class DashboardViewModel(
 
     fun setFilter(filter: TimeFilter) = period.update { Period.of(filter, today()) }
     fun previousPeriod() = period.update { it.previous() }
+
+    /** Month view on [month] (from the monthly summary notification). */
+    fun showMonth(month: YearMonth) {
+        period.value = Period.of(TimeFilter.MONTH, month.atDay(1))
+    }
     fun nextPeriod() = period.update { if (it.endExclusive.isAfter(today())) it else it.next() }
 
     private fun buildState(p: Period, current: List<Expense>, previous: List<Expense>): DashboardUiState {

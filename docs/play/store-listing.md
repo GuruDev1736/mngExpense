@@ -49,9 +49,10 @@ Feedback is welcome: tell us what to add next.
 ```
 <en-US>
 What's new in 1.2
-• MngExpense now speaks Marathi and Hindi! Choose your language in Settings → Language
-• On Android 13 and newer you can also set it in your phone's settings
-• Numbers stay as 1 2 3 in every language
+• MngExpense now speaks मराठी and हिंदी! Choose it in Settings → Language
+• Daily reminder at 12 PM: "Did you add today's expenses?" It stays quiet if you already did. Change the time in Settings
+• Monthly summary on the 1st: what you spent, how it compares with the month before, and where most of it went. Tap to see that month
+• Numbers always show as 1 2 3
 • Bug fixes and improvements
 </en-US>
 ```
@@ -98,9 +99,10 @@ MngExpense हे सोपे आणि खासगी खर्च-ट्र�
 ```
 <mr-IN>
 1.2 मध्ये नवीन काय
-• MngExpense आता मराठी आणि हिंदीत! सेटिंग्ज → भाषा मध्ये तुमची भाषा निवडा
-• Android 13 आणि नवीन फोनवर फोनच्या सेटिंग्जमधूनही निवडता येते
-• प्रत्येक भाषेत आकडे 1 2 3 असेच दिसतात
+• MngExpense आता मराठी आणि हिंदीत! सेटिंग्ज → भाषा मध्ये निवडा
+• दुपारी 12 वाजता रोजची आठवण: "आजचे खर्च जोडले का?" खर्च आधीच जोडला असेल तर आठवण येत नाही. वेळ सेटिंग्जमध्ये बदला
+• दर महिन्याच्या 1 तारखेला मासिक सारांश: किती खर्च झाला, मागील महिन्याशी तुलना आणि सर्वाधिक खर्च कुठे झाला. तो महिना पाहण्यासाठी टॅप करा
+• आकडे नेहमी 1 2 3 असेच दिसतात
 • त्रुटी दुरुस्त्या आणि सुधारणा
 </mr-IN>
 ```
@@ -147,9 +149,10 @@ MngExpense एक आसान और निजी खर्च-ट्रैक�
 ```
 <hi-IN>
 1.2 में नया क्या है
-• MngExpense अब हिंदी और मराठी में! सेटिंग्स → भाषा में अपनी भाषा चुनें
-• Android 13 और नए फ़ोन पर फ़ोन की सेटिंग्स से भी चुन सकते हैं
-• हर भाषा में अंक 1 2 3 ही दिखते हैं
+• MngExpense अब हिंदी और मराठी में! सेटिंग्स → भाषा में चुनें
+• दोपहर 12 बजे रोज़ का रिमाइंडर: "क्या आपने आज के खर्च जोड़े?" खर्च पहले से जोड़ा हो तो रिमाइंडर नहीं आता. समय सेटिंग्स में बदलें
+• हर महीने की 1 तारीख़ को मासिक सारांश: कितना खर्च हुआ, पिछले महीने से तुलना और सबसे ज़्यादा खर्च कहाँ हुआ. वह महीना देखने के लिए टैप करें
+• अंक हमेशा 1 2 3 ही दिखते हैं
 • गड़बड़ियाँ ठीक कीं और सुधार किए
 </hi-IN>
 ```

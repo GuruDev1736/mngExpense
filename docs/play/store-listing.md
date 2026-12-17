@@ -27,6 +27,7 @@ TRACK
 • Your own categories, with colours and icons
 • Recurring expenses like rent, EMIs and subscriptions are added automatically on the right day
 • Expenses in other currencies, converted to your home currency
+• Lend & borrow: who owes you and whom you owe, with part-payments and due-date reminders
 
 UNDERSTAND
 • Day, week, month and year dashboards with charts
@@ -44,15 +45,16 @@ YOUR LANGUAGE
 Feedback is welcome: tell us what to add next.
 ```
 
-**Release notes for 1.2**
+**Release notes for 1.3**
 
 ```
 <en-US>
-What's new in 1.2
-• MngExpense now speaks मराठी and हिंदी! Choose it in Settings → Language
-• Daily reminder at 12 PM: "Did you add today's expenses?" It stays quiet if you already did. Change the time in Settings
-• Monthly summary on the 1st: what you spent, how it compares with the month before, and where most of it went. Tap to see that month
-• Numbers always show as 1 2 3
+What's new in 1.3
+• Lend & borrow: note who owes you and whom you owe, record part-payments and see what's left
+• Get a notification on the due date, and send a friendly reminder in a few taps
+• New side menu (☰): every feature in one place
+• Shorter Settings. Categories, Backup & restore, Quick add and Shake to open are now in the menu
+• Lend & borrow is included in your backup
 • Bug fixes and improvements
 </en-US>
 ```
@@ -77,6 +79,7 @@ MngExpense हे सोपे आणि खासगी खर्च-ट्र�
 • स्वतःच्या श्रेण्या, रंग आणि चिन्हांसह
 • भाडे, EMI, सबस्क्रिप्शनसारखे नियमित खर्च योग्य दिवशी आपोआप जोडले जातात
 • इतर चलनांतील खर्च, तुमच्या मुख्य चलनात रूपांतरित
+• उधारीचा हिशोब: येणे आणि देणे, थोडे थोडे मिळालेले पैसे आणि ठरलेल्या तारखेची आठवण
 
 समजून घ्या
 • दिवस, आठवडा, महिना आणि वर्षाचे डॅशबोर्ड, चार्टसह
@@ -94,15 +97,16 @@ MngExpense हे सोपे आणि खासगी खर्च-ट्र�
 तुमचा अभिप्राय आम्हाला कळवा: पुढे काय हवे ते सांगा.
 ```
 
-**1.2 साठी रिलीज नोट्स**
+**1.3 साठी रिलीज नोट्स**
 
 ```
 <mr-IN>
-1.2 मध्ये नवीन काय
-• MngExpense आता मराठी आणि हिंदीत! सेटिंग्ज → भाषा मध्ये निवडा
-• दुपारी 12 वाजता रोजची आठवण: "आजचे खर्च जोडले का?" खर्च आधीच जोडला असेल तर आठवण येत नाही. वेळ सेटिंग्जमध्ये बदला
-• दर महिन्याच्या 1 तारखेला मासिक सारांश: किती खर्च झाला, मागील महिन्याशी तुलना आणि सर्वाधिक खर्च कुठे झाला. तो महिना पाहण्यासाठी टॅप करा
-• आकडे नेहमी 1 2 3 असेच दिसतात
+1.3 मध्ये नवीन काय
+• उधारीचा हिशोब: कोणाकडून येणे आणि कोणाला देणे ते नोंदवा, थोडे थोडे पैसे मिळाले तरी नोंद ठेवा आणि बाकी पाहा
+• ठरलेल्या तारखेला सूचना मिळवा आणि काही टॅपमध्ये आठवण पाठवा
+• नवीन साइड मेनू (☰): सर्व सुविधा एकाच ठिकाणी
+• सेटिंग्ज आता छोटे. श्रेण्या, बॅकअप, झटपट जोडा आणि हलवून उघडा आता मेनूमध्ये
+• बॅकअपमध्ये या नोंदीही असतात
 • त्रुटी दुरुस्त्या आणि सुधारणा
 </mr-IN>
 ```
@@ -127,6 +131,7 @@ MngExpense एक आसान और निजी खर्च-ट्रैक�
 • अपनी श्रेणियाँ, रंग और आइकन के साथ
 • किराया, EMI, सब्सक्रिप्शन जैसे नियमित खर्च सही दिन अपने-आप जुड़ जाते हैं
 • दूसरी मुद्राओं के खर्च, आपकी मुख्य मुद्रा में बदले हुए
+• उधार का हिसाब: लेने और देने के पैसे, थोड़े-थोड़े भुगतान और तय तारीख़ का रिमाइंडर
 
 समझें
 • दिन, हफ़्ते, महीने और साल के डैशबोर्ड, चार्ट के साथ
@@ -144,15 +149,16 @@ MngExpense एक आसान और निजी खर्च-ट्रैक�
 अपनी राय ज़रूर बताएँ: आगे क्या चाहिए, हमें बताएँ.
 ```
 
-**1.2 के रिलीज़ नोट्स**
+**1.3 के रिलीज़ नोट्स**
 
 ```
 <hi-IN>
-1.2 में नया क्या है
-• MngExpense अब हिंदी और मराठी में! सेटिंग्स → भाषा में चुनें
-• दोपहर 12 बजे रोज़ का रिमाइंडर: "क्या आपने आज के खर्च जोड़े?" खर्च पहले से जोड़ा हो तो रिमाइंडर नहीं आता. समय सेटिंग्स में बदलें
-• हर महीने की 1 तारीख़ को मासिक सारांश: कितना खर्च हुआ, पिछले महीने से तुलना और सबसे ज़्यादा खर्च कहाँ हुआ. वह महीना देखने के लिए टैप करें
-• अंक हमेशा 1 2 3 ही दिखते हैं
+1.3 में नया क्या है
+• उधार का हिसाब: किससे लेने हैं और किसे देने हैं, दर्ज करें. थोड़े-थोड़े भुगतान भी जोड़ें और बाकी रकम देखें
+• तय तारीख़ पर सूचना पाएँ और कुछ ही टैप में याद दिलाएँ
+• नया साइड मेनू (☰): सारी सुविधाएँ एक ही जगह
+• सेटिंग्स अब छोटी. श्रेणियाँ, बैकअप, झटपट जोड़ें और हिलाकर खोलें अब मेनू में
+• बैकअप में ये एंट्रियाँ भी शामिल हैं
 • गड़बड़ियाँ ठीक कीं और सुधार किए
 </hi-IN>
 ```

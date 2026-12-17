@@ -228,7 +228,7 @@
     <string name="restore_this_message">%1$s को बना: %2$s.\n\nऐप का अभी का सारा डेटा इस बैकअप से बदल जाएगा. बैकअप फ़ाइल वैसी ही रहेगी.</string>
     <string name="restore_action">रीस्टोर करें</string>
     <string name="restore_failed">रीस्टोर नहीं हो सका: %1$s</string>
-    <string name="restore_later_hint">आप कभी भी सेटिंग्स → बैकअप और रीस्टोर से बैकअप रीस्टोर कर सकते हैं</string>
+    <string name="restore_later_hint">आप कभी भी मेनू (☰) → बैकअप और रीस्टोर से बैकअप रीस्टोर कर सकते हैं</string>
     <string name="restore_used_before">पहले MngExpense इस्तेमाल किया था?</string>
     <string name="restore_choose_folder_message">अगर आपने पहले बैकअप लिया था, तो वह %1$s में है.\n\nफ़ोल्डर चुनें पर टैप करें, वह फ़ोल्डर खोलें और \"Use this folder\" पर टैप करें. MngExpense वहाँ सिर्फ़ अपने बैकअप पढ़ता है.</string>
     <string name="restore_check_message">MngExpense %1$s में बैकअप खोजकर आपके खर्च रीस्टोर कर सकता है.\n\nदेखने के लिए फ़ाइल ऐक्सेस की अनुमति दें.</string>
@@ -236,7 +236,7 @@
     <string name="restore_check">बैकअप देखें</string>
     <string name="restore_start_fresh">नए सिरे से शुरू करें</string>
     <string name="restore_found_title">अपना बैकअप रीस्टोर करें?</string>
-    <string name="restore_found_message">%1$s का बैकअप मिला: %2$s.\n\nनहीं चुनने पर बैकअप फ़ाइल %3$s में रहती है, इसलिए बाद में भी सेटिंग्स → बैकअप और रीस्टोर से रीस्टोर कर सकते हैं.</string>
+    <string name="restore_found_message">%1$s का बैकअप मिला: %2$s.\n\nनहीं चुनने पर बैकअप फ़ाइल %3$s में रहती है, इसलिए बाद में भी मेनू (☰) → बैकअप और रीस्टोर से रीस्टोर कर सकते हैं.</string>
     <string name="restore_yes">हाँ, रीस्टोर करें</string>
     <string name="restore_no">नहीं, नए सिरे से शुरू करें</string>
     <string name="restore_in_progress">रीस्टोर हो रहा है…</string>
@@ -488,4 +488,67 @@
     <string name="summary_tap">पैसा कहाँ गया, देखने के लिए टैप करें</string>
     <string name="summary_channel">मासिक सारांश</string>
     <string name="summary_channel_desc">हर महीने की 1 तारीख़ को पिछले महीने का खर्च</string>
+
+    <!-- Lend & borrow -->
+    <string name="debts_title">उधार का हिसाब</string>
+    <string name="debts_settings_desc">उधार दिए या लिए पैसे</string>
+    <string name="debts_you_get">लेने हैं</string>
+    <string name="debts_you_owe">देने हैं</string>
+    <string name="debts_tab_open">बाकी (%1$d)</string>
+    <string name="debts_tab_settled">चुकता (%1$d)</string>
+    <string name="debts_none_settled">अभी तक कुछ चुकता नहीं हुआ</string>
+    <string name="debts_all_settled">सारे हिसाब चुकता 🎉</string>
+    <string name="debts_empty_title">पैसे उधार दिए या लिए?</string>
+    <string name="debts_empty_desc">दोस्तों को दिए या उनसे लिए पैसों का हिसाब रखें, और लौटाने के दिन रिमाइंडर पाएं.</string>
+    <string name="debt_add">एंट्री जोड़ें</string>
+    <string name="debt_new_title">नई एंट्री</string>
+    <string name="debt_edit_title">एंट्री</string>
+    <string name="debt_details">विवरण बदलें</string>
+    <string name="debt_row_lent">दिए · %1$s</string>
+    <string name="debt_row_borrowed">लिए · %1$s</string>
+    <string name="debt_settled">चुकता</string>
+    <string name="debt_overdue">%1$s से बकाया</string>
+    <string name="debt_due_on">वापसी: %1$s</string>
+    <string name="debt_of">%1$s में से</string>
+    <string name="debt_i_lent">मैंने दिए</string>
+    <string name="debt_i_borrowed">मैंने लिए</string>
+    <string name="debt_person_lent">किसे दिए</string>
+    <string name="debt_person_borrowed">किससे लिए</string>
+    <string name="debt_person_hint">जैसे राहुल</string>
+    <string name="debt_date">तारीख</string>
+    <string name="debt_due_date">लौटाने की तारीख</string>
+    <string name="debt_due_desc_on">उस दिन रिमाइंडर आएगा</string>
+    <string name="debt_due_desc_off">कोई तारीख तय नहीं</string>
+    <string name="debt_not_spending">उधार देना खर्च नहीं है: यह आपके कुल खर्च या बजट में नहीं गिना जाता.</string>
+    <string name="debt_save">सेव करें</string>
+    <string name="debt_delete_title">यह एंट्री हटाएं?</string>
+    <string name="debt_delete_message">इसकी वापसी भी हट जाएगी. इसे वापस नहीं किया जा सकता.</string>
+    <string name="debt_owes_you">%1$s से लेने हैं</string>
+    <string name="debt_you_owe_person">%1$s को देने हैं</string>
+    <string name="debt_paid_back">%2$s में से %1$s वापस</string>
+    <string name="debt_record_payment">वापसी जोड़ें</string>
+    <string name="debt_mark_settled">चुकता करें</string>
+    <string name="debt_send_reminder">रिमाइंडर भेजें</string>
+    <string name="debt_share_text">नमस्ते %1$s, %3$s को दिए %2$s की एक छोटी-सी याद. शुक्रिया! 🙂</string>
+    <string name="debt_payments">वापसी</string>
+    <string name="debt_payment_amount">वापस की गई रकम</string>
+    <string name="debt_delete_payment">वापसी हटाएं</string>
+    <string name="debt_delete_payment_title">यह वापसी हटाएं?</string>
+    <string name="debt_error_person">नाम लिखें</string>
+    <string name="debt_error_below_paid">%1$s पहले ही वापस हो चुके हैं</string>
+    <string name="debt_error_more_than_left">सिर्फ़ %1$s बाकी हैं</string>
+    <string name="debt_channel_desc">उधार दिए या लिए पैसे लौटाने के दिन रिमाइंडर</string>
+    <string name="debt_notif_owes_you">%1$s से %2$s लेने हैं</string>
+    <string name="debt_notif_pay_back">%1$s को %2$s लौटाएं</string>
+    <string name="debt_notif_due_today">आज लौटाने का दिन है.</string>
+    <string name="debt_notif_was_due">%1$s को लौटाने थे.</string>
+    <string name="debt_notif_lent_text">%1$s रिमाइंडर भेजने के लिए टैप करें.</string>
+    <plurals name="debts_open_count">
+        <item quantity="one">%1$d बाकी एंट्री</item>
+        <item quantity="other">%1$d बाकी एंट्री</item>
+    </plurals>
+
+    <!-- Side menu -->
+    <string name="cd_open_menu">मेनू खोलें</string>
+    <string name="drawer_tagline">हर रुपये का हिसाब, ऑफ़लाइन</string>
 </resources>

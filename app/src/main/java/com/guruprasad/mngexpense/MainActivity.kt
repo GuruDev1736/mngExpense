@@ -41,12 +41,25 @@ import com.guruprasad.mngexpense.ui.screens.backup.RestorePrompt
 import com.guruprasad.mngexpense.ui.screens.budget.BudgetScreen
 import com.guruprasad.mngexpense.ui.screens.category.CategoriesScreen
 import com.guruprasad.mngexpense.ui.screens.dashboard.DashboardScreen
+import com.guruprasad.mngexpense.ui.screens.debt.DebtEditScreen
+import com.guruprasad.mngexpense.ui.screens.debt.DebtListScreen
 import com.guruprasad.mngexpense.ui.screens.expense.ExpenseEditScreen
 import com.guruprasad.mngexpense.ui.screens.recurring.RecurringEditScreen
 import com.guruprasad.mngexpense.ui.screens.recurring.RecurringListScreen
+import com.guruprasad.mngexpense.ui.screens.setting.QuickAddScreen
+import com.guruprasad.mngexpense.ui.screens.setting.SettingsScreen
 import com.guruprasad.mngexpense.ui.screens.setting.ShakeSettingsScreen
 import com.guruprasad.mngexpense.ui.screens.transactions.TransactionsScreen
 import com.guruprasad.mngexpense.ui.navigation.TopLevelTab
+import com.guruprasad.mngexpense.ui.navigation.LocalOpenDrawer
+import com.guruprasad.mngexpense.ui.navigation.DrawerItem
+import com.guruprasad.mngexpense.ui.navigation.AppDrawerContent
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.DrawerValue
+import androidx.activity.compose.BackHandler
 import com.guruprasad.mngexpense.ui.theme.MngExpenseTheme
 import com.guruprasad.mngexpense.ui.update.AppUpdateHost
 import com.guruprasad.mngexpense.ui.update.AppReviewHost
@@ -106,6 +119,11 @@ class MainActivity : ComponentActivity() {
             ACTION_OPEN_RECURRING -> RecurringListRoute
             ACTION_OPEN_BUDGETS -> BudgetsRoute
             ACTION_OPEN_BACKUP -> BackupRoute
+            ACTION_OPEN_DEBT -> {
+                // Debt reminder notification: that debt
+                val id = intent.getLongExtra(EXTRA_DEBT_ID, -1L)
+                if (id > 0) DebtRoute(id) else DebtListRoute
+            }
             ACTION_OPEN_MONTH -> {
                 // Monthly summary notification: the dashboard on that month
                 intent.getStringExtra(EXTRA_MONTH)?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
@@ -124,6 +142,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_BACKUP = "com.guruprasad.mngexpense.action.OPEN_BACKUP"
         const val ACTION_OPEN_MONTH = "com.guruprasad.mngexpense.action.OPEN_MONTH"
         private const val EXTRA_MONTH = "month" // "2026-11"
+        const val ACTION_OPEN_DEBT = "com.guruprasad.mngexpense.action.OPEN_DEBT"
+        private const val EXTRA_DEBT_ID = "debt_id"
 
         /** Must match android:shortcutId in res/xml/shortcuts.xml */
         const val SHORTCUT_ADD_EXPENSE = "add_expense"
@@ -151,6 +171,13 @@ class MainActivity : ComponentActivity() {
             Intent(context, MainActivity::class.java)
                 .setAction(ACTION_OPEN_MONTH)
                 .putExtra(EXTRA_MONTH, month.toString())
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        /** Opens the app on one lend & borrow entry. */
+        fun debtIntent(context: Context, id: Long): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(ACTION_OPEN_DEBT)
+                .putExtra(EXTRA_DEBT_ID, id)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         /** Opens the app on the "Backup & restore" screen. */
@@ -234,6 +261,27 @@ fun AppNavigation(navRequest: NavRequest? = null) {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 
+    // ---- Side menu (☰): every feature, not just the 5 in the bottom bar ----
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    /** A tab opens as usual; another screen opens on top of Home, so Back returns there. */
+    fun openFromDrawer(item: DrawerItem) {
+        scope.launch { drawerState.close() }
+        if (current == item.route) return
+        val tab = item.tab
+        if (tab != null) {
+            selectTab(tab)
+        } else {
+            backStack.clear()
+            backStack.add(DashboardRoute)
+            backStack.add(item.route)
+        }
+    }
+
+    // Back closes the menu first (on Home, where the screens' own Back does nothing)
+    BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
+
     // Tile / shortcut / notification → open that screen
     LaunchedEffect(navRequest) {
         navRequest?.route?.let(::open)
@@ -249,6 +297,22 @@ fun AppNavigation(navRequest: NavRequest? = null) {
     // The library's default keeps a bottom bar on a phone in landscape, where it eats a third of
     // the short screen: use the side rail whenever the window is wide enough
     val wide = LocalConfiguration.current.screenWidthDp >= 600
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        // Swipe from the edge on the main screens only; forms keep the whole screen for typing
+        gesturesEnabled = drawerState.isOpen || showNavigation,
+        drawerContent = {
+            AppDrawerContent(
+                selected = DrawerItem.of(current),
+                onSelect = ::openFromDrawer,
+                onAddExpense = {
+                    scope.launch { drawerState.close() }
+                    backStack.add(ExpenseRoute())
+                }
+            )
+        }
+    ) {
+    CompositionLocalProvider(LocalOpenDrawer provides { scope.launch { drawerState.open() } }) {
     NavigationSuiteScaffold(
         state = suiteState,
         layoutType = if (wide) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar,
@@ -266,7 +330,8 @@ fun AppNavigation(navRequest: NavRequest? = null) {
     ) {
         NavDisplay(
             backStack = backStack,
-            onBack = { goBack() },   // system Back button / gesture
+            // System Back button / gesture: closes the side menu first, if it's open
+            onBack = { if (drawerState.isOpen) scope.launch { drawerState.close() } else goBack() },
             // Give each screen its own saved state and ViewModels (cleared when the screen is popped)
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -279,7 +344,8 @@ fun AppNavigation(navRequest: NavRequest? = null) {
                         onExpenseClick = { id -> backStack.add(ExpenseRoute(id)) },
                         onOpenRecurring = { selectTab(TopLevelTab.RECURRING) },
                         onOpenBudgets = { selectTab(TopLevelTab.BUDGETS) },
-                        onOpenTransactions = { route -> backStack.add(route) }
+                        onOpenTransactions = { route -> backStack.add(route) },
+                        onOpenDebts = { backStack.add(DebtListRoute) }
                     )
                 }
                 entry<ExpenseRoute> { route ->
@@ -313,10 +379,23 @@ fun AppNavigation(navRequest: NavRequest? = null) {
                     RecurringEditScreen(ruleId = route.id, onClose = { goBack() })
                 }
                 entry<SettingsRoute> {
-                    ShakeSettingsScreen(
-                        onOpenBackup = { backStack.add(BackupRoute) },
-                        onOpenCategories = { backStack.add(CategoriesRoute) }
+                    SettingsScreen()
+                }
+                entry<QuickAddRoute> {
+                    QuickAddScreen(onBack = { goBack() })
+                }
+                entry<ShakeRoute> {
+                    ShakeSettingsScreen(onBack = { goBack() })
+                }
+                entry<DebtListRoute> {
+                    DebtListScreen(
+                        onBack = { goBack() },
+                        onAdd = { backStack.add(DebtRoute()) },
+                        onOpen = { id -> backStack.add(DebtRoute(id)) }
                     )
+                }
+                entry<DebtRoute> { route ->
+                    DebtEditScreen(debtId = route.id, onClose = { goBack() })
                 }
                 entry<CategoriesRoute> {
                     CategoriesScreen(onBack = { goBack() })
@@ -326,5 +405,7 @@ fun AppNavigation(navRequest: NavRequest? = null) {
                 }
             }
         )
+    }
+    }
     }
 }

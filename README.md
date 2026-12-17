@@ -146,6 +146,7 @@
 - 🎯 **Monthly budgets** (overall and per category) with alerts at 80% and when exceeded
 - 🔍 **Search & filter** every transaction by text, date range, category, amount and type
 - 💱 **Multiple currencies**: pick your home currency, and log expenses paid in any other currency
+- 🤝 **Lend & borrow**: who owes you and whom you owe, part-payments, and a reminder on the due date
 
 </td>
 <td width="50%" valign="top">
@@ -175,6 +176,7 @@
 
 ### 🎨 Delight
 - **Bottom navigation** (Home · Transactions · Budgets · Recurring · Settings) that becomes a **side rail** on tablets, foldables and in landscape
+- **Side menu (☰)** on every main screen with all features in one place: Home, Transactions, Budgets, Recurring, Lend & borrow, Categories, Backup & restore, Quick add, Shake to open and Settings, plus a quick *Add expense* button. **Settings** keeps only preferences: language, currency, reminder time and updates
 - **Material You** dynamic colour on Android 12+
 - Full **dark mode**
 - Indian number formatting (`₹2,36,750`)
@@ -292,7 +294,7 @@ app/src/main/java/com/guruprasad/mngexpense/
 │   │   ├── transactions/        # All transactions: search, filter sheets, results
 │   │   ├── backup/              # Backup & restore screen + first-launch restore prompt
 │   │   ├── category/            # Manage categories: add, edit, reorder, delete
-│   │   └── setting/             # Shake-to-open settings
+│   │   └── setting/             # Settings, Quick add and Shake-to-open screens
 │   ├── navigation/              # Bottom bar / side rail tabs
 │   ├── common/                  # Expense row, category colours, budget progress, date picker
 │   └── theme/                   # Material 3 theme
@@ -408,7 +410,7 @@ Tap 🔍 on the dashboard (or **See all transactions** under *Recent*) to see ev
 
 ## 🏷️ Categories
 
-Settings → **Categories**, or the **＋ New** chip right in the add-expense form.
+Side menu (☰) → **Categories**, or the **＋ New** chip right in the add-expense form.
 
 - **Add** a category with a name, one of 20 colours and one of 40 icons. It works everywhere straight away: expenses, recurring expenses, budgets, charts, filters, the widget and reports.
 - **Edit** any category, built-in ones too. A rename shows everywhere at once; expenses keep their category.
@@ -421,7 +423,7 @@ Settings → **Categories**, or the **＋ New** chip right in the add-expense fo
 
 ## 💾 Backup & restore
 
-Settings → **Backup & restore**.
+Side menu (☰) → **Backup & restore**.
 
 - **Back up now**, or turn on a **scheduled backup**: daily, weekly or monthly. The backup is **one JSON file, `MngExpense-backup.json`, replaced by every backup**, so it always holds your latest data: expenses, recurring expenses, budgets, categories, home currency and exchange rates. The new backup is written completely before it replaces the old one, so an interrupted backup never damages it.
 - It is saved in **`Documents/MngExpense/Backups`**, outside the app, so **it survives an uninstall**.
@@ -463,6 +465,17 @@ Every permission is optional. Apart from notifications and storage, they are all
 > Shake-to-open is **off by default**. Reports and backups need no storage permission on Android 11+; backups on Android 7–10 do.
 
 ---
+
+## 🤝 Lend & borrow
+
+Keep track of money you **lent to** or **borrowed from** people: *"Rahul owes me ₹500"*. Open it from the **side menu (☰)** or the **Home** card (shown while something is open).
+
+- **You'll get / You owe** totals at the top; entries are split into **Open** and **Settled**, overdue ones first.
+- **Part-payments:** *Add payment* records ₹200 of ₹500; *Mark settled* records whatever is left. Each payment can be deleted.
+- **Due date (optional):** a notification on that day, with the daily 12 PM alarm (*"Rahul owes you ₹300 · Due today"*). Tapping it opens the entry. If the phone was off, it comes the next day.
+- **Send a reminder:** shares a friendly message (WhatsApp, SMS, …) for money you lent.
+- **Not spending:** entries never count in totals, charts, budgets or reports. They are included in **backups**; restoring a backup made before this feature keeps the entries on the phone.
+- Code: `domain/Debt.kt` (unit-tested), `data/repository/DebtRepository.kt`, `ui/screens/debt/`. Database v6 adds the `debts` and `debt_payments` tables.
 
 ## ⏰ Daily reminder
 
@@ -526,6 +539,7 @@ MngExpense is available in **English, मराठी (Marathi) and हिंद
 - [x] 🏷️ Custom categories
 - [x] 💱 Multiple currencies
 - [x] 🌐 English, मराठी and हिंदी
+- [x] 🤝 Lend & borrow
 
 ---
 

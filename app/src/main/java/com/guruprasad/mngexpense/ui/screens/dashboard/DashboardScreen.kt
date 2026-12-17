@@ -1,6 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.dashboard
 
 import kotlin.math.roundToInt
+import com.guruprasad.mngexpense.ui.navigation.MenuButton
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
@@ -13,6 +14,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.pluralStringResource
+import com.guruprasad.mngexpense.domain.DebtTotals
+import com.guruprasad.mngexpense.ui.screens.debt.DebtTotalsRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,11 +112,13 @@ fun DashboardScreen(
     onOpenRecurring: () -> Unit = {},
     onOpenBudgets: () -> Unit = {},
     onOpenTransactions: (TransactionsRoute) -> Unit = {},
+    onOpenDebts: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val upcoming by viewModel.upcoming.collectAsStateWithLifecycle()
     val budget by viewModel.budget.collectAsStateWithLifecycle()
+    val debtTotals by viewModel.debtTotals.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current // text that follows a change of language
     val snackbar = remember { SnackbarHostState() }
@@ -172,6 +178,8 @@ fun DashboardScreen(
         budget = budget,
         onOpenBudgets = onOpenBudgets,
         onOpenTransactions = onOpenTransactions,
+        debtTotals = debtTotals,
+        onOpenDebts = onOpenDebts,
         onExport = { format ->
             val name = viewModel.exportFileName(format)
             when (format) {
@@ -201,6 +209,8 @@ fun DashboardContent(
     budget: DashboardBudget? = null,
     onOpenBudgets: () -> Unit = {},
     onOpenTransactions: (TransactionsRoute) -> Unit = {},
+    debtTotals: DebtTotals = DebtTotals(),
+    onOpenDebts: () -> Unit = {},
     onExport: (ExportFormat) -> Unit = {}
 ) {
     val filter = state.period.filter
@@ -210,6 +220,7 @@ fun DashboardContent(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.dashboard_title)) },
+                navigationIcon = { MenuButton() },
                 actions = {
                     IconButton(onClick = { onOpenTransactions(TransactionsRoute(focusSearch = true)) }) {
                         Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.cd_search_transactions))
@@ -302,6 +313,11 @@ fun DashboardContent(
             // ---- Upcoming recurring expenses (next 7 days) ----
             if (upcoming.isNotEmpty()) {
                 item { UpcomingCard(upcoming, onOpenRecurring) }
+            }
+
+            // ---- Lend & borrow (only while something is open) ----
+            if (!debtTotals.isEmpty) {
+                item { DebtsCard(debtTotals, onOpenDebts) }
             }
 
             if (!state.loading && state.count == 0) {
@@ -556,6 +572,23 @@ private fun UpcomingCard(upcoming: List<RecurringExpense>, onSeeAll: () -> Unit)
         }
         TextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.End)) {
             Text(if (upcoming.size > 4) stringResource(R.string.see_all_count, upcoming.size) else stringResource(R.string.manage_recurring))
+        }
+    }
+}
+
+@Composable
+private fun DebtsCard(totals: DebtTotals, onOpen: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth().clickable(onClick = onOpen),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.debts_title), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
+            DebtTotalsRow(totals)
+            TextButton(onClick = onOpen, modifier = Modifier.align(Alignment.End)) {
+                Text(pluralStringResource(R.plurals.debts_open_count, totals.openCount, totals.openCount))
+            }
         }
     }
 }

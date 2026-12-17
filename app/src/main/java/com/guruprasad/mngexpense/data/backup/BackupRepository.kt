@@ -25,7 +25,7 @@ data class LoadedBackup(
 }
 
 /**
- * Creates backups (everything: expenses, recurring rules, budgets and their settings) and
+ * Creates backups (everything: expenses, recurring rules, budgets, lend & borrow and settings) and
  * restores them.
  *
  * @param onRestored after a restore — refreshes widgets and adds recurring expenses now due.
@@ -105,6 +105,14 @@ class BackupRepository(
                     db.categoryDao().deleteAll()
                     db.categoryDao().insertIgnore(b.categories.map { it.toEntity() })
                 }
+                // Older backups have no lend & borrow: keep this install's
+                if (b.debts != null) {
+                    val debts = db.debtDao()
+                    debts.deleteAllPayments()
+                    debts.deleteAll()
+                    debts.insertAll(b.debts.map { it.toEntity() })
+                    debts.insertPayments(b.debtPayments.map { it.toEntity() })
+                }
             }
             // The restored file is this install's backup from now on: the next backup updates it
             if (loaded.fromFolder && BackupStorage.isCurrentName(loaded.source)) {
@@ -134,6 +142,8 @@ class BackupRepository(
             budgets = db.budgetDao().getAll().map { it.toBackup() },
             budgetAlerts = db.budgetDao().getAllAlerts().map { it.toBackup() },
             categories = db.categoryDao().getAll().map { it.toBackup() },
+            debts = db.debtDao().getAll().map { it.toBackup() },
+            debtPayments = db.debtDao().getAllPayments().map { it.toBackup() },
             settings = BackupSettings(
                 homeCurrency = CurrencyPrefs.homeCurrency(context),
                 exchangeRates = CurrencyPrefs.allRates(context),

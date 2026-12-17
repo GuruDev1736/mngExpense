@@ -17,6 +17,7 @@ import com.guruprasad.mngexpense.MainActivity
 import com.guruprasad.mngexpense.MngExpenseApp
 import com.guruprasad.mngexpense.R
 import com.guruprasad.mngexpense.data.summary.MonthlySummary
+import com.guruprasad.mngexpense.data.debt.DebtReminder
 import com.guruprasad.mngexpense.util.AppText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -145,6 +146,12 @@ class ReminderReceiver : BroadcastReceiver() {
                 MonthlySummary.maybeNotify(app, app.database.expenseDao())
             } catch (e: Exception) {
                 Log.w("ReminderReceiver", "Monthly summary failed", e)
+            }
+            try {
+                // Lend & borrow: debts due today (or earlier, if the phone was off)
+                DebtReminder.maybeNotify(app, app.debtRepository)
+            } catch (e: Exception) {
+                Log.w("ReminderReceiver", "Debt reminder failed", e)
             } finally {
                 DailyReminder.schedule(app) // tomorrow's
                 result.finish()

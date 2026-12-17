@@ -1,6 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.setting
 
 import androidx.compose.material3.TimePicker
+import com.guruprasad.mngexpense.ui.navigation.MenuButton
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material.icons.filled.Alarm
 import androidx.core.app.NotificationManagerCompat
@@ -114,13 +115,61 @@ private fun readPerms(ctx: Context) = PermState(
             (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canUseFullScreenIntent()
 )
 
+/**
+ * Settings: only the app's preferences. Features (categories, backup, quick add, shake to open)
+ * have their own screens in the side menu.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShakeSettingsScreen(
-    onBack: (() -> Unit)? = null,
-    onOpenBackup: () -> Unit = {},
-    onOpenCategories: () -> Unit = {}
-) {
+fun SettingsScreen(onBack: (() -> Unit)? = null) {
+    SimpleScreen(stringResource(R.string.tab_settings), onBack) {
+        LanguageCard()
+        CurrencyCard()
+        ReminderCard()
+        UpdateCard()
+    }
+}
+
+/** Quick add: the Quick Settings tile and the home-screen widget. */
+@Composable
+fun QuickAddScreen(onBack: () -> Unit) {
+    SimpleScreen(stringResource(R.string.settings_quick_add), onBack) {
+        QuickTileCard()
+        WidgetCard()
+    }
+}
+
+/** A titled, scrolling column of cards; ☰ when it's a tab, else a back arrow. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SimpleScreen(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = {
+                    if (onBack == null) MenuButton() else IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) { content() }
+    }
+}
+
+/** Shake to open: the switch, sensitivity and the permissions it needs. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShakeSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current // text that follows a change of language
     var enabled by remember { mutableStateOf(ShakePrefs.isEnabled(context)) }
@@ -152,10 +201,9 @@ fun ShakeSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.tab_settings)) },
+                title = { Text(stringResource(R.string.settings_shake)) },
                 navigationIcon = {
-                    // No arrow when shown as a tab of the bottom bar / side rail
-                    if (onBack != null) IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
@@ -170,35 +218,6 @@ fun ShakeSettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(stringResource(R.string.settings_general), style = MaterialTheme.typography.titleMedium)
-
-            // ---- Language ----
-            LanguageCard()
-
-            // ---- Currency ----
-            CurrencyCard()
-
-            // ---- Categories ----
-            CategoriesCard(onClick = onOpenCategories)
-
-            // ---- Daily reminder ----
-            ReminderCard()
-
-            // ---- Backup & restore ----
-            BackupCard(onClick = onOpenBackup)
-
-            // ---- App version + Google Play update ----
-            UpdateCard()
-
-            // ---- Quick add: tile + home-screen widget ----
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.settings_quick_add), style = MaterialTheme.typography.titleMedium)
-            QuickTileCard()
-            WidgetCard()
-
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.settings_shake), style = MaterialTheme.typography.titleMedium)
-
             // ---- Status + main switch ----
             Card(
                 colors = CardDefaults.cardColors(
@@ -426,40 +445,6 @@ private fun WidgetCard() {
     }
 }
 
-/** Settings → Backup & restore: shows the schedule and last backup, opens the backup screen. */
-@Composable
-private fun BackupCard(onClick: () -> Unit) {
-    val context = LocalContext.current
-    val resources = LocalResources.current // text that follows a change of language
-    var summary by remember { mutableStateOf("") }
-    // Re-read when coming back from the backup screen
-    LifecycleResumeEffect(Unit) {
-        val schedule = BackupPrefs.schedule(context)
-        val last = BackupPrefs.lastBackupAt(context)?.let { resources.getString(R.string.backup_card_last, formatBackupTime(it)) } ?: resources.getString(R.string.backup_card_none)
-        summary = resources.getString(
-            R.string.backup_card_summary,
-            if (schedule == BackupSchedule.OFF) resources.getString(R.string.backup_card_schedule_off)
-            else resources.getString(R.string.backup_card_schedule, schedule.label),
-            last
-        )
-        onPauseOrDispose { }
-    }
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Backup, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.backup_title), style = MaterialTheme.typography.titleSmall)
-                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-        }
-    }
-}
-
 /** Settings → Language: English, मराठी, हिंदी or the phone's language. */
 @Composable
 private fun LanguageCard() {
@@ -664,26 +649,3 @@ private fun UpdateCard() {
     }
 }
 
-/** Settings → Categories: how many there are; opens the categories screen. */
-@Composable
-private fun CategoriesCard(onClick: () -> Unit) {
-    val count = com.guruprasad.mngexpense.domain.CategoryStore.all.size // Compose state: updates by itself
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Category, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.categories_title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    pluralStringResource(R.plurals.categories_card_summary, count, count),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-        }
-    }
-}

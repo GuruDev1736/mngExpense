@@ -1,6 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.transactions
 
 import androidx.compose.ui.res.pluralStringResource
+import com.guruprasad.mngexpense.ui.navigation.MenuButton
 import com.guruprasad.mngexpense.util.AppText
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
@@ -170,7 +171,7 @@ fun TransactionsContent(
                 title = { Text(stringResource(R.string.tab_transactions)) },
                 navigationIcon = {
                     // No arrow when shown as a tab of the bottom bar / side rail
-                    if (onBack != null) IconButton(onClick = onBack) {
+                    if (onBack == null) MenuButton() else IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }

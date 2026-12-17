@@ -19,7 +19,11 @@ import com.guruprasad.mngexpense.BackupRoute
 import com.guruprasad.mngexpense.BudgetsRoute
 import com.guruprasad.mngexpense.CategoriesRoute
 import com.guruprasad.mngexpense.DashboardRoute
+import com.guruprasad.mngexpense.DebtListRoute
+import com.guruprasad.mngexpense.DebtRoute
 import com.guruprasad.mngexpense.ExpenseRoute
+import com.guruprasad.mngexpense.QuickAddRoute
+import com.guruprasad.mngexpense.ShakeRoute
 import com.guruprasad.mngexpense.RecurringListRoute
 import com.guruprasad.mngexpense.RecurringRoute
 import com.guruprasad.mngexpense.SettingsRoute
@@ -49,8 +53,10 @@ enum class TopLevelTab(
             is TransactionsRoute -> TRANSACTIONS
             BudgetsRoute -> BUDGETS
             RecurringListRoute -> RECURRING
-            SettingsRoute, BackupRoute, CategoriesRoute -> SETTINGS
-            is ExpenseRoute, is RecurringRoute -> null
+            SettingsRoute -> SETTINGS
+            // Opened from Home or Settings: full screen with a back arrow
+            is ExpenseRoute, is RecurringRoute, DebtListRoute, is DebtRoute,
+            BackupRoute, CategoriesRoute, QuickAddRoute, ShakeRoute -> null
             else -> null
         }
 

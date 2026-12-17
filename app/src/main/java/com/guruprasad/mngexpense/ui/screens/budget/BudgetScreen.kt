@@ -1,6 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.budget
 
 import com.guruprasad.mngexpense.R
+import com.guruprasad.mngexpense.ui.navigation.MenuButton
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Intent
@@ -164,7 +165,7 @@ fun BudgetContent(
                 title = { Text(stringResource(R.string.tab_budgets)) },
                 navigationIcon = {
                     // No arrow when shown as a tab of the bottom bar / side rail
-                    if (onBack != null) IconButton(onClick = onBack) {
+                    if (onBack == null) MenuButton() else IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }

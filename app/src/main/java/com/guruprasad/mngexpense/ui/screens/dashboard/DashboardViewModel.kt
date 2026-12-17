@@ -12,6 +12,8 @@ import android.net.Uri
 import com.guruprasad.mngexpense.data.export.ExportFormat
 import com.guruprasad.mngexpense.data.export.ReportExporter
 import com.guruprasad.mngexpense.data.repository.BudgetRepository
+import com.guruprasad.mngexpense.data.repository.DebtRepository
+import com.guruprasad.mngexpense.domain.DebtTotals
 import com.guruprasad.mngexpense.data.repository.ExpenseRepository
 import com.guruprasad.mngexpense.data.repository.RecurringRepository
 import com.guruprasad.mngexpense.domain.RecurringExpense
@@ -85,6 +87,7 @@ class DashboardViewModel(
     private val exporter: ReportExporter? = null,
     recurring: RecurringRepository? = null,
     budgets: BudgetRepository? = null,
+    debts: DebtRepository? = null,
     private val today: () -> LocalDate = LocalDate::now
 ) : ViewModel() {
 
@@ -109,6 +112,11 @@ class DashboardViewModel(
                 .sortedBy { it.nextDate }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Lend & borrow: open amounts, for the Home card (hidden when nothing is open). */
+    val debtTotals: StateFlow<DebtTotals> = (debts?.observeAll() ?: flowOf(emptyList()))
+        .map { DebtTotals.of(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DebtTotals())
 
     /** Budget progress for the month on screen; null outside the Month view. */
     val budget: StateFlow<DashboardBudget?> = period
@@ -184,7 +192,7 @@ class DashboardViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as MngExpenseApp
-                DashboardViewModel(app.expenseRepository, app.reportExporter, app.recurringRepository, app.budgetRepository)
+                DashboardViewModel(app.expenseRepository, app.reportExporter, app.recurringRepository, app.budgetRepository, app.debtRepository)
             }
         }
     }

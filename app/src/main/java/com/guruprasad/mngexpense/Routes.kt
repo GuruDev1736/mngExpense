@@ -19,8 +19,20 @@ import kotlinx.serialization.Serializable
 /** Manage categories: add, edit, reorder, delete. */
 @Serializable data object CategoriesRoute : NavKey
 
+/** Quick add: the Quick Settings tile and the home-screen widget. */
+@Serializable data object QuickAddRoute : NavKey
+
+/** Shake to open: switch, sensitivity and permissions. */
+@Serializable data object ShakeRoute : NavKey
+
 /** Backup & restore: back up now, scheduled backups, restore. */
 @Serializable data object BackupRoute : NavKey
+
+/** Lend & borrow: money lent to or borrowed from people. */
+@Serializable data object DebtListRoute : NavKey
+
+/** Add a debt when [id] is null, otherwise view and edit it (payments, settle, remind). */
+@Serializable data class DebtRoute(val id: Long? = null) : NavKey
 
 /** Monthly budgets: overall + per category. */
 @Serializable data object BudgetsRoute : NavKey

@@ -17,6 +17,7 @@ import com.guruprasad.mngexpense.data.local.AppDatabase
 import com.guruprasad.mngexpense.data.recurring.RecurringWorker
 import com.guruprasad.mngexpense.data.repository.BudgetRepository
 import com.guruprasad.mngexpense.data.repository.CategoryRepository
+import com.guruprasad.mngexpense.data.repository.DebtRepository
 import com.guruprasad.mngexpense.data.repository.ExpenseRepository
 import com.guruprasad.mngexpense.data.repository.RecurringRepository
 import com.guruprasad.mngexpense.data.widget.TodayWidget
@@ -64,6 +65,9 @@ class MngExpenseApp : Application() {
     val categoryRepository: CategoryRepository by lazy {
         CategoryRepository(database, onDataChanged = onExpensesChanged)
     }
+
+    /** Lend & borrow. Not expenses: no widget refresh or budget check needed. */
+    val debtRepository: DebtRepository by lazy { DebtRepository(database) }
 
     val reportExporter: ReportExporter by lazy { ReportExporter(this, expenseRepository) }
 

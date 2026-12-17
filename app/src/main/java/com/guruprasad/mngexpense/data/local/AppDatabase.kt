@@ -11,9 +11,10 @@ import com.guruprasad.mngexpense.domain.Category
 @Database(
     entities = [
         ExpenseEntity::class, RecurringExpenseEntity::class,
-        BudgetEntity::class, BudgetAlertEntity::class, CategoryEntity::class
+        BudgetEntity::class, BudgetAlertEntity::class, CategoryEntity::class,
+        DebtEntity::class, DebtPaymentEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,6 +22,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun recurringExpenseDao(): RecurringExpenseDao
     abstract fun budgetDao(): BudgetDao
     abstract fun categoryDao(): CategoryDao
+    abstract fun debtDao(): DebtDao
 
     companion object {
         /** v2: recurring expenses. Existing expenses are kept. */
@@ -69,6 +71,24 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v6: lend & borrow — money lent or borrowed, and the payments back. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debts` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `person` TEXT NOT NULL, " +
+                        "`direction` TEXT NOT NULL, `amount` REAL NOT NULL, `epoch_day` INTEGER NOT NULL, " +
+                        "`due_day` INTEGER, `note` TEXT NOT NULL, `reminded` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debt_payments` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `debt_id` INTEGER NOT NULL, " +
+                        "`amount` REAL NOT NULL, `epoch_day` INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_debt_id` ON `debt_payments` (`debt_id`)")
+            }
+        }
+
         private fun createCategoriesTable(db: SupportSQLiteDatabase) {
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS `categories` (" +
@@ -89,7 +109,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "mngexpense.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(object : Callback() {
                     // A new install: Room created the tables, add the built-in categories
                     override fun onCreate(db: SupportSQLiteDatabase) = seedDefaultCategories(db)

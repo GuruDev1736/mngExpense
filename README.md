@@ -521,7 +521,6 @@ MngExpense is available in **English, मराठी (Marathi) and हिंद
 - All text lives in `res/values/strings.xml` (English), `values-mr/` and `values-hi/`. Screens use `stringResource()`; code outside the screens (notifications, widget, exports, category names) uses `AppText`, which unit tests point at the real English `strings.xml`.
 - A string that isn't translated into both languages **fails the release build** (`MissingTranslation` is fatal in `lint {}`).
 - **Pseudo-languages** are on in debug builds: set the debug app to *English (XA)* (`adb shell cmd locale set-app-locales com.guruprasad.mngexpense.debug --locales en-XA`). Every translated text shows accented and ~30% longer in [brackets], so text still hard-coded in English and layouts too tight for longer languages stand out.
-- Store listing, translated, with release notes: [`docs/play/store-listing.md`](docs/play/store-listing.md).
 
 ## 🗺 Roadmap
 

@@ -551,4 +551,40 @@
     <!-- Side menu -->
     <string name="cd_open_menu">मेनू खोलें</string>
     <string name="drawer_tagline">हर रुपये का हिसाब, ऑफ़लाइन</string>
+
+    <!-- Welcome screens (first launch) -->
+    <string name="onb_skip">छोड़ें</string>
+    <string name="onb_next">आगे</string>
+    <string name="onb_start">शुरू करें</string>
+    <string name="onb_have_backup">मेरे पास बैकअप है</string>
+    <string name="onb_page">%2$d में से पेज %1$d</string>
+    <string name="onb_welcome_title">देखें आपका पैसा कहाँ जाता है</string>
+    <string name="onb_welcome_text">खर्च का हिसाब रखने का आसान और निजी तरीका.</string>
+    <string name="onb_private_title">आपका डेटा सिर्फ़ आपका</string>
+    <string name="onb_no_account">कोई अकाउंट नहीं</string>
+    <string name="onb_no_account_desc">बस खोलें और शुरू करें</string>
+    <string name="onb_no_ads">कोई विज्ञापन नहीं</string>
+    <string name="onb_no_ads_desc">आपके और आपके हिसाब के बीच कुछ नहीं</string>
+    <string name="onb_on_phone">आपके फ़ोन पर ही रहता है</string>
+    <string name="onb_on_phone_desc">आपके खर्च हमें नहीं दिखते</string>
+    <string name="onb_crash_note">ऐप क्रैश होने पर उसे ठीक करने के लिए रिपोर्ट भेजी जाती है. उसमें आपके खर्च कभी नहीं होते.</string>
+    <string name="onb_try_title">आज़माएँ: जो खरीदा उस पर टैप करें</string>
+    <string name="onb_try_text">बस इतना ही. चार्ट तुरंत बदल जाता है.</string>
+    <string name="onb_try_empty">नीचे किसी एक पर टैप करें</string>
+    <string name="onb_try_note">यह सिर्फ़ डेमो है. कुछ भी सेव नहीं होता.</string>
+    <string name="onb_item_chai">चाय</string>
+    <string name="onb_item_auto">ऑटो</string>
+    <string name="onb_item_snacks">नाश्ता</string>
+    <string name="onb_item_movie">फ़िल्म</string>
+    <string name="onb_setup_title">अपने हिसाब से सेट करें</string>
+    <string name="onb_setup_text">सब कुछ वैकल्पिक है. बाद में कभी भी बदल सकते हैं.</string>
+    <string name="onb_budget_title">मासिक बजट</string>
+    <string name="onb_budget_hint">रकम (वैकल्पिक)</string>
+    <string name="onb_budget_none">सीमा तय करें और देखें हर महीने कितना बाकी है.</string>
+    <string name="onb_budget_day">रोज़ करीब %1$s</string>
+    <string name="onb_budget_alert">रोज़ करीब %1$s. %2$s (80%%) खर्च होने पर सूचना मिलेगी.</string>
+    <string name="onb_reminder_blocked">सूचनाएँ बंद हैं. बाद में सेटिंग्स में अनुमति दे सकते हैं.</string>
+    <string name="onb_add_first">पहला खर्च जोड़ें</string>
+    <string name="onb_explore">ऐप देखें</string>
+    <string name="reminder_off_desc">बंद. रोज़ खर्च जोड़ने की याद के लिए चालू करें</string>
 </resources>

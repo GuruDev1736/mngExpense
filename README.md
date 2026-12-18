@@ -175,6 +175,7 @@
 <td width="50%" valign="top">
 
 ### 🎨 Delight
+- **Welcome screens** for new users: language, privacy, a chart to play with, and an optional set-up (currency, budget, reminder)
 - **Bottom navigation** (Home · Transactions · Budgets · Recurring · Settings) that becomes a **side rail** on tablets, foldables and in landscape
 - **Side menu (☰)** on every main screen with all features in one place: Home, Transactions, Budgets, Recurring, Lend & borrow, Categories, Backup & restore, Quick add, Shake to open and Settings, plus a quick *Add expense* button. **Settings** keeps only preferences: language, currency, reminder time and updates
 - **Material You** dynamic colour on Android 12+
@@ -294,6 +295,7 @@ app/src/main/java/com/guruprasad/mngexpense/
 │   │   ├── transactions/        # All transactions: search, filter sheets, results
 │   │   ├── backup/              # Backup & restore screen + first-launch restore prompt
 │   │   ├── category/            # Manage categories: add, edit, reorder, delete
+│   │   ├── onboarding/          # Welcome screens (first launch)
 │   │   └── setting/             # Settings, Quick add and Shake-to-open screens
 │   ├── navigation/              # Bottom bar / side rail tabs
 │   ├── common/                  # Expense row, category colours, budget progress, date picker
@@ -427,7 +429,7 @@ Side menu (☰) → **Backup & restore**.
 
 - **Back up now**, or turn on a **scheduled backup**: daily, weekly or monthly. The backup is **one JSON file, `MngExpense-backup.json`, replaced by every backup**, so it always holds your latest data: expenses, recurring expenses, budgets, categories, home currency and exchange rates. The new backup is written completely before it replaces the old one, so an interrupted backup never damages it.
 - It is saved in **`Documents/MngExpense/Backups`**, outside the app, so **it survives an uninstall**.
-- **Reinstall the app** and, while it's still empty, it asks *"Used MngExpense before?"*. **Choose folder** opens the system folder picker at the backup folder; tap *Use this folder* and the app asks *"Restore your backup?"*. **Yes** restores the newest backup, including the backup schedule. **No** starts fresh and **keeps the file**: you can restore it any time later from the same screen (**Find older backups…**).
+- **Reinstall the app** and tap **I have a backup** on the first welcome screen. **Choose folder** opens the system folder picker at the backup folder; tap *Use this folder* and the app asks *"Restore your backup?"*. **Yes** restores the newest backup, including the backup schedule. **No** starts fresh and **keeps the file**: you can restore it any time later from the same screen (**Find older backups…**).
 - **Import a backup file…** restores a backup copied from another phone or saved anywhere else.
 - Restoring replaces the app's data, all or nothing. After a restore, the next backup updates the file you restored from.
 - A backup from before a reinstall is never overwritten unless you restore it: if you choose *No, start fresh*, the new install backs up to `MngExpense-backup-2.json` and your old backup stays as it was.
@@ -466,6 +468,17 @@ Every permission is optional. Apart from notifications and storage, they are all
 
 ---
 
+## 👋 Welcome screens
+
+New installs see four short screens, once; people updating never do (`OnboardingPolicy`):
+
+1. **Welcome**, with the language choice and **I have a backup**
+2. **Your data is yours**: no account, no ads, expenses stay on the phone, and what a crash report contains
+3. **Try it**: tap a few items and watch the chart grow (a demo, nothing is saved)
+4. **Make it yours**: home currency, monthly budget and daily reminder, all optional
+
+They can be skipped, and continue on the same screen if the app is closed midway. Opening the app from the tile, the widget or a shortcut goes straight to *Add expense*; the welcome screens wait for the next normal launch. The animations are drawn in Compose and follow the phone's *Remove animations* setting.
+
 ## 🤝 Lend & borrow
 
 Keep track of money you **lent to** or **borrowed from** people: *"Rahul owes me ₹500"*. Open it from the **side menu (☰)** or the **Home** card (shown while something is open).
@@ -479,7 +492,7 @@ Keep track of money you **lent to** or **borrowed from** people: *"Rahul owes me
 
 ## ⏰ Daily reminder
 
-**Always on:** one notification a day, *"Did you add today's expenses?"*, at **12 PM**. The time can be changed in **Settings → Daily reminder**. On Android 13+ the app asks for the notification permission once, at the first launch. To silence it, turn off its *Daily reminder* notification category in the phone's settings.
+One notification a day, *"Did you add today's expenses?"*, at **12 PM**. Turn it on or off, or change the time, in **Settings → Daily reminder**. On Android 13+ the app asks for the notification permission when a new user turns the reminder on in the welcome screens (or sets a Lend & borrow due date), not at launch.
 
 - **Only if needed:** if you've already added an expense for today, no notification. Adding one also removes a reminder that's showing.
 - **Tap it** to go straight to *Add expense*.
@@ -539,6 +552,7 @@ MngExpense is available in **English, मराठी (Marathi) and हिंद
 - [x] 💱 Multiple currencies
 - [x] 🌐 English, मराठी and हिंदी
 - [x] 🤝 Lend & borrow
+- [x] 👋 Welcome screens
 
 ---
 

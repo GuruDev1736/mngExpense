@@ -28,12 +28,13 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * The daily reminder is always on; the user only picks the time (default 12 PM). To silence it,
- * turn off its notification category in the phone's settings.
+ * The daily reminder: on by default, at 12 PM. Turned on or off on the last welcome screen and in
+ * Settings. The alarm itself always runs: it also checks the monthly summary and debts due.
  */
 object ReminderPrefs {
     private const val FILE = "reminder_prefs"
     private const val KEY_MINUTE_OF_DAY = "minute_of_day"
+    private const val KEY_ENABLED = "enabled"
     private const val KEY_ASKED_PERMISSION = "asked_permission"
     val DEFAULT_TIME: LocalTime = LocalTime.NOON
 
@@ -44,6 +45,8 @@ object ReminderPrefs {
         return LocalTime.of(m / 60, m % 60)
     }
 
+    fun enabled(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_ENABLED, true)
+    fun setEnabled(ctx: Context, enabled: Boolean) = prefs(ctx).edit { putBoolean(KEY_ENABLED, enabled) }
 
     /** True once the app has asked for the notification permission (asked only once, at first launch). */
     fun askedPermission(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_ASKED_PERMISSION, false)
@@ -137,7 +140,7 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 val today = LocalDate.now().toEpochDay()
                 val addedToday = app.database.expenseDao().manualCountOn(today) > 0
-                if (!addedToday) DailyReminder.notify(app)
+                if (!addedToday && ReminderPrefs.enabled(app)) DailyReminder.notify(app)
             } catch (e: Exception) {
                 Log.w("ReminderReceiver", "Reminder check failed", e)
             }

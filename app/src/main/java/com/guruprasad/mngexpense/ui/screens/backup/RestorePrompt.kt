@@ -82,11 +82,29 @@ class RestorePromptViewModel(private val app: MngExpenseApp) : ViewModel() {
         }
     }
 
+    /** Set once a backup was restored. */
+    private val _restored = MutableStateFlow(false)
+    val restored: StateFlow<Boolean> = _restored.asStateFlow()
+
+    /** "I have a backup" on the welcome screen: asks again, also after "Start fresh". */
+    fun reopen() {
+        if (_state.value == RestorePromptState.Hidden) _state.value = RestorePromptState.AskAccess
+    }
+
+    /** The welcome screens were finished, and had offered it: don't ask again. */
+    fun dismiss() {
+        BackupPrefs.setRestorePromptHandled(app)
+        _state.value = RestorePromptState.Hidden
+    }
+
     /** Android 7–10: the storage permission may have just been granted: look for a backup now. */
     fun onAccessChecked(granted: Boolean) {
         if (BackupStorage.isScoped || !granted || _state.value != RestorePromptState.AskAccess) return
         _state.value = RestorePromptState.Checking
-        viewModelScope.launch { _state.value = search() }
+        viewModelScope.launch {
+            _state.value = search()
+            if (_state.value == RestorePromptState.Hidden) _message.value = app.getString(R.string.backup_none_in_folder)
+        }
     }
 
     /** Android 11+: the user picked a folder: look for a backup in it. */
@@ -133,6 +151,7 @@ class RestorePromptViewModel(private val app: MngExpenseApp) : ViewModel() {
                 repository.restore(backup)
                 BackupPrefs.setRestorePromptHandled(app)
                 _state.value = RestorePromptState.Hidden
+                _restored.value = true
                 app.resources.getQuantityString(R.plurals.backup_restored, backup.expenseCount, backup.expenseCount)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e

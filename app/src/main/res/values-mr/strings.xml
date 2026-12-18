@@ -551,4 +551,40 @@
     <!-- Side menu -->
     <string name="cd_open_menu">मेनू उघडा</string>
     <string name="drawer_tagline">प्रत्येक रुपयाचा हिशोब, ऑफलाइन</string>
+
+    <!-- Welcome screens (first launch) -->
+    <string name="onb_skip">वगळा</string>
+    <string name="onb_next">पुढे</string>
+    <string name="onb_start">सुरू करा</string>
+    <string name="onb_have_backup">माझ्याकडे बॅकअप आहे</string>
+    <string name="onb_page">%2$d पैकी पान %1$d</string>
+    <string name="onb_welcome_title">तुमचा पैसा कुठे जातो ते पाहा</string>
+    <string name="onb_welcome_text">खर्च नोंदवण्याचा सोपा आणि खासगी मार्ग.</string>
+    <string name="onb_private_title">तुमची माहिती फक्त तुमची</string>
+    <string name="onb_no_account">खाते नको</string>
+    <string name="onb_no_account_desc">फक्त उघडा आणि सुरू करा</string>
+    <string name="onb_no_ads">जाहिराती नाहीत</string>
+    <string name="onb_no_ads_desc">तुम्ही आणि तुमचे आकडे, मध्ये काही नाही</string>
+    <string name="onb_on_phone">तुमच्या फोनवरच राहते</string>
+    <string name="onb_on_phone_desc">तुमचे खर्च आम्हाला दिसत नाहीत</string>
+    <string name="onb_crash_note">ॲप क्रॅश झाल्यास दुरुस्तीसाठी रिपोर्ट पाठवला जातो. त्यात तुमचे खर्च कधीही नसतात.</string>
+    <string name="onb_try_title">करून पाहा: काय घेतले त्यावर टॅप करा</string>
+    <string name="onb_try_text">इतकेच करायचे. चार्ट लगेच बदलतो.</string>
+    <string name="onb_try_empty">खाली एकावर टॅप करा</string>
+    <string name="onb_try_note">हा फक्त डेमो आहे. काहीही सेव्ह होत नाही.</string>
+    <string name="onb_item_chai">चहा</string>
+    <string name="onb_item_auto">रिक्षा</string>
+    <string name="onb_item_snacks">नाश्ता</string>
+    <string name="onb_item_movie">सिनेमा</string>
+    <string name="onb_setup_title">तुमच्या सोयीने सेट करा</string>
+    <string name="onb_setup_text">सगळे ऐच्छिक आहे. नंतर कधीही बदलता येईल.</string>
+    <string name="onb_budget_title">मासिक बजेट</string>
+    <string name="onb_budget_hint">रक्कम (ऐच्छिक)</string>
+    <string name="onb_budget_none">मर्यादा ठरवा आणि दर महिन्याला किती शिल्लक आहे ते पाहा.</string>
+    <string name="onb_budget_day">दिवसाला सुमारे %1$s</string>
+    <string name="onb_budget_alert">दिवसाला सुमारे %1$s. %2$s (80%%) खर्च झाल्यावर सूचना मिळेल.</string>
+    <string name="onb_reminder_blocked">सूचना बंद आहेत. नंतर सेटिंग्जमध्ये परवानगी देता येईल.</string>
+    <string name="onb_add_first">पहिला खर्च जोडा</string>
+    <string name="onb_explore">ॲप पाहा</string>
+    <string name="reminder_off_desc">बंद. रोज खर्च जोडण्याची आठवण हवी असल्यास चालू करा</string>
 </resources>

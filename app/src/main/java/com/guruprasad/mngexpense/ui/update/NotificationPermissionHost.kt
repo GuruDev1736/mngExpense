@@ -11,9 +11,10 @@ import androidx.core.app.NotificationManagerCompat
 import com.guruprasad.mngexpense.data.reminder.ReminderPrefs
 
 /**
- * Put once at the top of the app. The daily reminder is always on, so on Android 13+ the app
- * asks for the notification permission once, on the first launch. If the user says no, it
- * doesn't ask again; Settings → Daily reminder shows an "Allow" link instead.
+ * Put once at the top of the app. On Android 13+, asks for the notification permission once. New
+ * users are asked in the welcome screens instead, if they turn the daily reminder on; this is for
+ * people updating from a version that never asked, or who restored a backup. After a no it
+ * doesn't ask again; Settings → Daily reminder shows an "Allow" link.
  */
 @Composable
 fun NotificationPermissionHost() {

@@ -103,7 +103,7 @@ fun CurrencyCard() {
     }
 }
 
-private fun setHomeCurrency(context: Context, code: String, scope: kotlinx.coroutines.CoroutineScope) {
+internal fun setHomeCurrency(context: Context, code: String, scope: kotlinx.coroutines.CoroutineScope) {
     CurrencyPrefs.setHomeCurrency(context, code)
     // Widgets aren't Compose screens: redraw them with the new symbol
     scope.launch { runCatching { TodayWidget().updateAll(context.applicationContext) } }

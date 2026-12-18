@@ -76,6 +76,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -503,7 +505,7 @@ private fun LanguageCard() {
 }
 
 /**
- * Settings → Daily reminder: always on; tap to change the time (default 12 PM). Shows an "Allow"
+ * Settings → Daily reminder: on/off; tap to change the time (default 12 PM). Shows an "Allow"
  * link when the app's notifications are blocked, since the reminder can't appear then.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -511,6 +513,7 @@ private fun LanguageCard() {
 private fun ReminderCard() {
     val context = LocalContext.current
     var time by remember { mutableStateOf(ReminderPrefs.time(context)) }
+    var reminderOn by remember { mutableStateOf(ReminderPrefs.enabled(context)) }
     var picking by remember { mutableStateOf(false) }
     var notificationsAllowed by remember { mutableStateOf(true) }
     LifecycleResumeEffect(Unit) {
@@ -544,7 +547,7 @@ private fun ReminderCard() {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable { picking = true }
+                    .clickable(enabled = reminderOn) { picking = true }
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -553,13 +556,22 @@ private fun ReminderCard() {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.reminder_title), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        stringResource(R.string.reminder_on_desc, timeText),
+                        if (reminderOn) stringResource(R.string.reminder_on_desc, timeText)
+                        else stringResource(R.string.reminder_off_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(timeText, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                val title = stringResource(R.string.reminder_title)
+                Switch(
+                    checked = reminderOn,
+                    onCheckedChange = {
+                        reminderOn = it
+                        ReminderPrefs.setEnabled(context, it)
+                    },
+                    modifier = Modifier.semantics { contentDescription = title }
+                )
             }
             if (!notificationsAllowed) {
                 Row(

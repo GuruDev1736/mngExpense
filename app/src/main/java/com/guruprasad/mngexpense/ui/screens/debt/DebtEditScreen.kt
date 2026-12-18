@@ -1,5 +1,10 @@
 package com.guruprasad.mngexpense.ui.screens.debt
 
+import androidx.core.app.NotificationManagerCompat
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.os.Build
+import android.Manifest
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -256,10 +261,14 @@ fun DebtEditContent(
             )
             DateField(stringResource(R.string.debt_date), state.date, onClick = { pickDate = true })
 
+            val askNotifications = rememberNotificationRequest()
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .toggleable(value = state.hasDueDate, role = Role.Switch, onValueChange = onHasDueDateChange)
+                    .toggleable(value = state.hasDueDate, role = Role.Switch) { on ->
+                        onHasDueDateChange(on)
+                        if (on) askNotifications()
+                    }
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -517,5 +526,17 @@ private fun DebtEditPreview() {
             payments = listOf(DebtPayment(1, 1, 200.0, LocalDate.of(2026, 12, 8))),
             today = LocalDate.of(2026, 12, 15)
         )
+    }
+}
+
+/** Asks to allow notifications (Android 13+) if they're off: the due-date reminder needs them. */
+@Composable
+private fun rememberNotificationRequest(): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    return {
+        if (Build.VERSION.SDK_INT >= 33 && !NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 }

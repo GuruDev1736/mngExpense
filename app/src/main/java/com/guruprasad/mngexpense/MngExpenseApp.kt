@@ -110,7 +110,7 @@ class MngExpenseApp : Application() {
         // before the worker could tell the user.
         RecurringWorker.schedule(this)
         BackupWorker.apply(this)
-        DailyReminder.schedule(this) // "Did you add today's expenses?", if the user turned it on
+        DailyReminder.schedule(this) // daily reminder, monthly summary and debts due
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

@@ -642,4 +642,40 @@
     <!-- Side menu -->
     <string name="cd_open_menu">Open menu</string>
     <string name="drawer_tagline">Every rupee, tracked offline</string>
+
+    <!-- Welcome screens (first launch) -->
+    <string name="onb_skip">Skip</string>
+    <string name="onb_next">Next</string>
+    <string name="onb_start">Get started</string>
+    <string name="onb_have_backup">I have a backup</string>
+    <string name="onb_page">Page %1$d of %2$d</string>
+    <string name="onb_welcome_title">Know where your money goes</string>
+    <string name="onb_welcome_text">A simple, private way to track what you spend.</string>
+    <string name="onb_private_title">Your data is yours</string>
+    <string name="onb_no_account">No account</string>
+    <string name="onb_no_account_desc">Just open it and start</string>
+    <string name="onb_no_ads">No ads</string>
+    <string name="onb_no_ads_desc">Nothing between you and your numbers</string>
+    <string name="onb_on_phone">Stays on your phone</string>
+    <string name="onb_on_phone_desc">We can\'t see your expenses</string>
+    <string name="onb_crash_note">If the app crashes, it sends a report so we can fix it. Your expenses are never in it.</string>
+    <string name="onb_try_title">Try it: tap what you bought</string>
+    <string name="onb_try_text">That\'s all it takes. Your chart updates right away.</string>
+    <string name="onb_try_empty">Tap an item below</string>
+    <string name="onb_try_note">Just a demo. Nothing is saved.</string>
+    <string name="onb_item_chai">Chai</string>
+    <string name="onb_item_auto">Auto</string>
+    <string name="onb_item_snacks">Snacks</string>
+    <string name="onb_item_movie">Movie</string>
+    <string name="onb_setup_title">Make it yours</string>
+    <string name="onb_setup_text">All optional. You can change these any time.</string>
+    <string name="onb_budget_title">Monthly budget</string>
+    <string name="onb_budget_hint">Amount (optional)</string>
+    <string name="onb_budget_none">Set a limit and see how much is left each month.</string>
+    <string name="onb_budget_day">About %1$s a day</string>
+    <string name="onb_budget_alert">About %1$s a day. You\'ll get an alert at %2$s (80%%).</string>
+    <string name="onb_reminder_blocked">Notifications are blocked. You can allow them later in Settings.</string>
+    <string name="onb_add_first">Add my first expense</string>
+    <string name="onb_explore">Explore the app</string>
+    <string name="reminder_off_desc">Off. Turn it on for a daily nudge to add your expenses</string>
 </resources>

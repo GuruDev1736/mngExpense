@@ -60,6 +60,15 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.DrawerValue
 import androidx.activity.compose.BackHandler
+import androidx.activity.viewModels
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.guruprasad.mngexpense.ui.screens.onboarding.OnboardingScreen
+import com.guruprasad.mngexpense.ui.screens.onboarding.OnboardingState
+import com.guruprasad.mngexpense.ui.screens.onboarding.OnboardingViewModel
 import com.guruprasad.mngexpense.ui.theme.MngExpenseTheme
 import com.guruprasad.mngexpense.ui.update.AppUpdateHost
 import com.guruprasad.mngexpense.ui.update.AppReviewHost
@@ -73,6 +82,8 @@ class MainActivity : ComponentActivity() {
     /** Screen that a tile, shortcut or notification asked to open (see [NavRequest]). */
     private var navRequest by mutableStateOf<NavRequest?>(null)
     private var navRequestCount = 0
+
+    private val onboarding: OnboardingViewModel by viewModels { OnboardingViewModel.Factory }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase)) // Android 7–12: the language chosen in the app
@@ -89,7 +100,20 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleNavigationIntent(intent)
         setContent {
             MngExpenseTheme {
-                AppNavigation(navRequest = navRequest)
+                val onboardingState by onboarding.state.collectAsStateWithLifecycle()
+                // New installs: the welcome screens, which also offer to restore a backup and
+                // turn on notifications
+                Crossfade(onboardingState == OnboardingState.SHOWING, label = "welcome") { showing ->
+                    when {
+                        showing -> OnboardingScreen(onboarding, onAddExpense = {
+                            navRequest = NavRequest(ExpenseRoute(), ++navRequestCount)
+                        })
+                        onboardingState == OnboardingState.CHECKING -> Surface(Modifier.fillMaxSize()) {}
+                        onboardingState != OnboardingState.SHOWING -> AppNavigation(navRequest = navRequest)
+                    }
+                }
+                // Welcome screens still to come: none of the first-launch questions yet
+                if (onboardingState != OnboardingState.DONE) return@MngExpenseTheme
                 // First launch after a reinstall: "Restore your backup?"
                 RestorePrompt()
                 // Google Play in-app updates: offers a new version, "Restart" when it's downloaded
@@ -105,6 +129,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.action == Intent.ACTION_MAIN) onboarding.resume()
         handleShakeIntent(intent)
         handleNavigationIntent(intent)
     }
@@ -132,6 +157,7 @@ class MainActivity : ComponentActivity() {
             }
             else -> return
         }
+        onboarding.postpone() // a new user wanting to add an expense right now can
         navRequest = NavRequest(route, ++navRequestCount)
     }
 

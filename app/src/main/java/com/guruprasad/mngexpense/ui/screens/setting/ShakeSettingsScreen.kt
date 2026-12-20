@@ -127,6 +127,7 @@ fun SettingsScreen(onBack: (() -> Unit)? = null) {
     SimpleScreen(stringResource(R.string.tab_settings), onBack) {
         LanguageCard()
         CurrencyCard()
+        PaymentCard()
         ReminderCard()
         UpdateCard()
     }

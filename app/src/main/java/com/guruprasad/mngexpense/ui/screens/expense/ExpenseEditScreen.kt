@@ -2,6 +2,8 @@ package com.guruprasad.mngexpense.ui.screens.expense
 
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
+import androidx.activity.compose.LocalActivity
+import com.guruprasad.mngexpense.data.pay.PaymentApps
 import com.guruprasad.mngexpense.ui.common.CategoryChips
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.toggleable
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.EventRepeat
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -86,7 +89,14 @@ fun ExpenseEditScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val budgetHint by viewModel.budgetHint.collectAsStateWithLifecycle()
-    LaunchedEffect(state.finished) { if (state.finished) onClose() }
+    val activity = LocalActivity.current
+    val paidMessage = stringResource(R.string.pay_saved, money(state.homeAmount ?: 0.0))
+    LaunchedEffect(state.finished) {
+        if (!state.finished) return@LaunchedEffect
+        val payApp = state.payAfterSaving
+        onClose()
+        if (payApp != null && activity != null) PaymentApps.open(activity, payApp, paidMessage)
+    }
 
     ExpenseEditContent(
         state = state,
@@ -99,6 +109,7 @@ fun ExpenseEditScreen(
         onCategoryChange = viewModel::onCategoryChange,
         onDateChange = viewModel::onDateChange,
         onNoteChange = viewModel::onNoteChange,
+        onPayChange = viewModel::onPayChange,
         onRepeatChange = viewModel::onRepeatChange,
         onRepeatFrequencyChange = viewModel::onRepeatFrequencyChange,
         onOpenRecurring = onOpenRecurring,
@@ -120,6 +131,7 @@ fun ExpenseEditContent(
     onCategoryChange: (Category) -> Unit = {},
     onDateChange: (LocalDate) -> Unit = {},
     onNoteChange: (String) -> Unit = {},
+    onPayChange: (Boolean) -> Unit = {},
     onRepeatChange: (Boolean) -> Unit = {},
     onRepeatFrequencyChange: (Frequency) -> Unit = {},
     onOpenRecurring: (Long) -> Unit = {},
@@ -232,10 +244,13 @@ fun ExpenseEditContent(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            if (state.canPay) state.payApp?.let { PaySwitch(it.label, state.pay, onPayChange) }
+
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     when {
                         state.isEditing -> stringResource(R.string.save_changes)
+                        state.payAfterSaving != null -> stringResource(R.string.pay_add_and_pay)
                         state.repeat -> stringResource(R.string.add_recurring_expense)
                         else -> stringResource(R.string.add_expense)
                     }
@@ -331,6 +346,30 @@ private fun RepeatSection(
                 }
             }
         }
+    }
+}
+
+/** "Pay with Google Pay": on by default when set up in Settings; off for e.g. cash. */
+@Composable
+private fun PaySwitch(appName: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.QrCodeScanner, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.pay_with, appName), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(if (checked) R.string.pay_with_on else R.string.pay_with_off),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null) // the whole row toggles
     }
 }
 

@@ -587,4 +587,16 @@
     <string name="onb_add_first">पहिला खर्च जोडा</string>
     <string name="onb_explore">ॲप पाहा</string>
     <string name="reminder_off_desc">बंद. रोज खर्च जोडण्याची आठवण हवी असल्यास चालू करा</string>
+    <string name="pay_title">जोडल्यानंतर पेमेंट</string>
+    <string name="pay_off_desc">बंद. खर्च जोडल्यावर पेमेंट ॲप उघडण्यासाठी चालू करा</string>
+    <string name="pay_on_desc">खर्च जोडल्यावर %1$s उघडेल. बदलण्यासाठी टॅप करा</string>
+    <string name="pay_app_missing">पेमेंट ॲप इन्स्टॉल केलेले नाही. दुसरे निवडण्यासाठी टॅप करा</string>
+    <string name="pay_choose">पेमेंट ॲप निवडा</string>
+    <string name="pay_no_apps">या फोनवर UPI ॲप सापडले नाही. Google Pay, PhonePe किंवा Paytm सारखे ॲप इन्स्टॉल करून पुन्हा प्रयत्न करा.</string>
+    <string name="pay_with">%1$s ने पेमेंट करा</string>
+    <string name="pay_with_on">सेव्ह केल्यावर उघडेल, मग स्कॅन करून पेमेंट करा</string>
+    <string name="pay_with_off">या खर्चासाठी नाही, उदा. रोख दिले</string>
+    <string name="pay_add_and_pay">जोडा आणि पेमेंट करा</string>
+    <string name="pay_saved">%1$s खर्च जोडला. आता स्कॅन करून पेमेंट करा.</string>
+    <string name="pay_open_failed">खर्च जोडला, पण %1$s उघडता आले नाही</string>
 </resources>

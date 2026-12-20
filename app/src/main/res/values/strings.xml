@@ -678,4 +678,16 @@
     <string name="onb_add_first">Add my first expense</string>
     <string name="onb_explore">Explore the app</string>
     <string name="reminder_off_desc">Off. Turn it on for a daily nudge to add your expenses</string>
+    <string name="pay_title">Pay after adding</string>
+    <string name="pay_off_desc">Off. Turn it on to open your payment app after you add an expense</string>
+    <string name="pay_on_desc">%1$s opens after you add an expense. Tap to change</string>
+    <string name="pay_app_missing">The payment app isn\'t installed. Tap to choose another</string>
+    <string name="pay_choose">Choose payment app</string>
+    <string name="pay_no_apps">No UPI app was found on this phone. Install one, such as Google Pay, PhonePe or Paytm, and try again.</string>
+    <string name="pay_with">Pay with %1$s</string>
+    <string name="pay_with_on">Opens after saving, so you can scan and pay</string>
+    <string name="pay_with_off">Not for this expense, e.g. paid in cash</string>
+    <string name="pay_add_and_pay">Add and pay</string>
+    <string name="pay_saved">%1$s expense added. Now scan and pay.</string>
+    <string name="pay_open_failed">Expense added, but %1$s couldn\'t be opened</string>
 </resources>

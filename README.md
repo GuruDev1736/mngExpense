@@ -490,6 +490,16 @@ Keep track of money you **lent to** or **borrowed from** people: *"Rahul owes me
 - **Not spending:** entries never count in totals, charts, budgets or reports. They are included in **backups**; restoring a backup made before this feature keeps the entries on the phone.
 - Code: `domain/Debt.kt` (unit-tested), `data/repository/DebtRepository.kt`, `ui/screens/debt/`. Database v6 adds the `debts` and `debt_payments` tables.
 
+## 💸 Pay after adding
+
+Add an expense and go straight to your payment app, without closing MngExpense first. **Off by default**; turn it on and choose the app in **Settings → Pay after adding**.
+
+- **Any UPI app** on the phone can be chosen (Google Pay, PhonePe, Paytm, a bank's app, …). They are found with the `upi:` link (`<queries>` in the manifest), so there is no fixed list.
+- The form then shows **Pay with …** and the button says **Add and pay**. Turn the switch off for a single expense, e.g. one paid in cash.
+- **Only for something bought now:** not when editing, for an earlier date, or in a foreign currency (`PayPolicy`).
+- The payment app opens on **its own first screen**, where you tap *Scan*: UPI has no standard link to an app's scanner. MngExpense saves the expense first and can't tell whether the payment went through.
+- Code: `data/pay/PaymentApps.kt`, `ui/screens/setting/PaymentCard.kt`.
+
 ## ⏰ Daily reminder
 
 One notification a day, *"Did you add today's expenses?"*, at **12 PM**. Turn it on or off, or change the time, in **Settings → Daily reminder**. On Android 13+ the app asks for the notification permission when a new user turns the reminder on in the welcome screens (or sets a Lend & borrow due date), not at launch.
@@ -553,6 +563,7 @@ MngExpense is available in **English, मराठी (Marathi) and हिंद
 - [x] 🌐 English, मराठी and हिंदी
 - [x] 🤝 Lend & borrow
 - [x] 👋 Welcome screens
+- [x] 💸 Pay after adding
 
 ---
 

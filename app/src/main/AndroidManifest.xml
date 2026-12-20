@@ -19,6 +19,14 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
 
+    <!-- Android 11+: lets the app see installed UPI apps, for Settings → Pay after adding -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" />
+        </intent>
+    </queries>
+
     <application
         android:name=".MngExpenseApp"
         android:allowBackup="true"

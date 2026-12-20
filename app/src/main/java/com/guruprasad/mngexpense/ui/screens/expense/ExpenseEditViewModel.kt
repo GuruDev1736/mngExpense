@@ -9,6 +9,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.guruprasad.mngexpense.MngExpenseApp
+import com.guruprasad.mngexpense.data.pay.PayPolicy
+import com.guruprasad.mngexpense.data.pay.PaymentApp
+import com.guruprasad.mngexpense.data.pay.PaymentApps
 import com.guruprasad.mngexpense.data.repository.BudgetRepository
 import com.guruprasad.mngexpense.data.repository.ExpenseRepository
 import com.guruprasad.mngexpense.data.repository.MonthSpending
@@ -57,6 +60,10 @@ data class ExpenseFormState(
     val titleError: String? = null,
     val amountError: String? = null,
     val rateError: String? = null,
+    /** The payment app from Settings → Pay after adding; null when that's off. */
+    val payApp: PaymentApp? = null,
+    /** "Pay with …" switch: turned off for e.g. a cash expense. */
+    val pay: Boolean = true,
     val loading: Boolean = false,
     /** True once saved or deleted: the screen should close. */
     val finished: Boolean = false
@@ -64,6 +71,11 @@ data class ExpenseFormState(
     val isEditing get() = id != null
 
     val isForeign get() = currency != home
+
+    val canPay get() = payApp != null && PayPolicy.canPay(isEditing, isForeign, date, LocalDate.now())
+
+    /** The payment app to open once this expense is saved, or null. */
+    val payAfterSaving: PaymentApp? get() = payApp.takeIf { canPay && pay }
 
     /** The amount in the home currency, or null while the amount or rate is incomplete. */
     val homeAmount: Double?
@@ -85,7 +97,13 @@ class ExpenseEditViewModel(
     private val app: Application? = null
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ExpenseFormState(id = expenseId, loading = expenseId != null))
+    private val _state = MutableStateFlow(
+        ExpenseFormState(
+            id = expenseId,
+            payApp = if (expenseId == null) app?.let(PaymentApps::active) else null,
+            loading = expenseId != null
+        )
+    )
     val state: StateFlow<ExpenseFormState> = _state.asStateFlow()
 
     /** The expense as loaded (editing only) — its old amount must not be counted twice. */
@@ -151,6 +169,7 @@ class ExpenseEditViewModel(
     fun onCategoryChange(c: Category) = _state.update { it.copy(category = c) }
     fun onDateChange(d: LocalDate) = _state.update { it.copy(date = d) }
     fun onNoteChange(v: String) = _state.update { it.copy(note = v) }
+    fun onPayChange(v: Boolean) = _state.update { it.copy(pay = v) }
     fun onRepeatChange(v: Boolean) = _state.update { it.copy(repeat = v) }
     fun onRepeatFrequencyChange(f: Frequency) = _state.update { it.copy(repeatFrequency = f) }
 
@@ -209,8 +228,9 @@ class ExpenseEditViewModel(
             if (expense.date == LocalDate.now()) {
                 app?.let { com.guruprasad.mngexpense.data.reminder.DailyReminder.dismiss(it) }
             }
-            // Saved without problems: a good moment to maybe ask for a Play rating
-            (app as? MngExpenseApp)?.appReview?.onHappyMoment()
+            // Saved without problems: a good moment to maybe ask for a Play rating, unless the
+            // user is on the way to the payment app
+            if (s.payAfterSaving == null) (app as? MngExpenseApp)?.appReview?.onHappyMoment()
         }
     }
 

@@ -92,6 +92,8 @@ import com.guruprasad.mngexpense.data.widget.TodayWidgetReceiver
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
 import com.guruprasad.mngexpense.util.ShakePrefs
 import com.guruprasad.mngexpense.data.backup.BackupPrefs
 import com.guruprasad.mngexpense.data.backup.BackupSchedule
@@ -223,6 +225,7 @@ fun ShakeSettingsScreen(onBack: () -> Unit) {
         ) {
             // ---- Status + main switch ----
             Card(
+                Modifier.tourSpot(Spot.SHAKE_SWITCH),
                 colors = CardDefaults.cardColors(
                     containerColor = if (enabled && perms.overlay) MaterialTheme.colorScheme.primaryContainer
                     else MaterialTheme.colorScheme.surfaceContainerHigh
@@ -352,7 +355,7 @@ private fun QuickTileCard() {
     val tileLabel = stringResource(R.string.tile_add_expense) // configuration-aware
     var status by remember { mutableStateOf<String?>(null) }
 
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(Modifier.tourSpot(Spot.QUICK_TILE), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -413,7 +416,7 @@ private fun WidgetCard() {
             android.appwidget.AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
     }
 
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(Modifier.tourSpot(Spot.QUICK_WIDGET), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(

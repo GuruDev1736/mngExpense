@@ -41,6 +41,8 @@ import com.guruprasad.mngexpense.R
 import com.guruprasad.mngexpense.data.pay.PayPrefs
 import com.guruprasad.mngexpense.data.pay.PaymentApp
 import com.guruprasad.mngexpense.data.pay.PaymentApps
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
 
 /** Settings → Pay after adding: on/off; tap to choose the UPI app that opens after an expense is added. */
 @Composable
@@ -62,7 +64,7 @@ internal fun PaymentCard() {
     val title = stringResource(R.string.pay_title)
     val app = chosen
     Card(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().tourSpot(Spot.PAY_CARD),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Row(

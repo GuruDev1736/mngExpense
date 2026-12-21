@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.debt
 
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -112,6 +114,7 @@ fun DebtListContent(
             if (hasAny) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
+                    modifier = Modifier.tourSpot(Spot.DEBT_ADD),
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.debt_add)) }
                 )
@@ -290,7 +293,7 @@ private fun EmptyDebts(onAdd: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onAdd) {
+            Button(onClick = onAdd, modifier = Modifier.tourSpot(Spot.DEBT_ADD)) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.debt_add))

@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -100,7 +102,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
             AccessCard(hasAccess = state.hasAccess, folder = state.folder, onAllow = requestAccess)
 
             // ---- Back up ----
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+            Card(Modifier.tourSpot(Spot.BACKUP_NOW), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Backup, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -130,7 +132,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = viewModel(factory = B
             }
 
             // ---- Schedule ----
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+            Card(Modifier.tourSpot(Spot.BACKUP_SCHEDULE), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

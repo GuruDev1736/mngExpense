@@ -37,6 +37,9 @@ import kotlinx.serialization.Serializable
 /** Monthly budgets: overall + per category. */
 @Serializable data object BudgetsRoute : NavKey
 
+/** Menu → App guide: how-tos shown on the real screens. */
+@Serializable data object GuideRoute : NavKey
+
 /**
  * All transactions with search and filters. Optional starting filters (from a dashboard chart):
  * [category] as its enum name, and a date range as epoch days (both inclusive).

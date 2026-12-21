@@ -2,6 +2,14 @@ package com.guruprasad.mngexpense.ui.screens.dashboard
 
 import kotlin.math.roundToInt
 import com.guruprasad.mngexpense.ui.navigation.MenuButton
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
+import com.guruprasad.mngexpense.ui.tour.Guide
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.guruprasad.mngexpense.ui.tour.LocalTour
+import com.guruprasad.mngexpense.ui.tour.TourPrefs
+import androidx.compose.material.icons.filled.Lightbulb
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
@@ -122,6 +130,8 @@ fun DashboardScreen(
     val context = LocalContext.current
     val resources = LocalResources.current // text that follows a change of language
     val snackbar = remember { SnackbarHostState() }
+    val tour = LocalTour.current
+    var showTourCard by remember { mutableStateOf(TourPrefs.showCard(context)) }
 
     // Opened from the monthly summary notification: show that month, once
     val requestedMonth by DashboardMonthRequest.month.collectAsStateWithLifecycle()
@@ -180,6 +190,16 @@ fun DashboardScreen(
         onOpenTransactions = onOpenTransactions,
         debtTotals = debtTotals,
         onOpenDebts = onOpenDebts,
+        showTourCard = showTourCard && tour != null,
+        onStartTour = {
+            TourPrefs.cardHandled(context)
+            showTourCard = false
+            tour?.start(Guide.HOME)
+        },
+        onDismissTour = {
+            TourPrefs.cardHandled(context)
+            showTourCard = false
+        },
         onExport = { format ->
             val name = viewModel.exportFileName(format)
             when (format) {
@@ -211,6 +231,9 @@ fun DashboardContent(
     onOpenTransactions: (TransactionsRoute) -> Unit = {},
     debtTotals: DebtTotals = DebtTotals(),
     onOpenDebts: () -> Unit = {},
+    showTourCard: Boolean = false,
+    onStartTour: () -> Unit = {},
+    onDismissTour: () -> Unit = {},
     onExport: (ExportFormat) -> Unit = {}
 ) {
     val filter = state.period.filter
@@ -222,7 +245,10 @@ fun DashboardContent(
                 title = { Text(stringResource(R.string.dashboard_title)) },
                 navigationIcon = { MenuButton() },
                 actions = {
-                    IconButton(onClick = { onOpenTransactions(TransactionsRoute(focusSearch = true)) }) {
+                    IconButton(
+                        onClick = { onOpenTransactions(TransactionsRoute(focusSearch = true)) },
+                        modifier = Modifier.tourSpot(Spot.SEARCH)
+                    ) {
                         Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.cd_search_transactions))
                     }
                 }
@@ -233,7 +259,8 @@ fun DashboardContent(
             ExtendedFloatingActionButton(
                 onClick = onAddExpense,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.add_expense)) }
+                text = { Text(stringResource(R.string.add_expense)) },
+                modifier = Modifier.tourSpot(Spot.ADD_EXPENSE)
             )
         }
     ) { padding ->
@@ -245,9 +272,14 @@ fun DashboardContent(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // ---- New here? (once, until started or declined) ----
+            if (showTourCard) {
+                item { TourCard(onStartTour, onDismissTour) }
+            }
+
             // ---- Filter: Day / Week / Month / Year ----
             item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().tourSpot(Spot.PERIOD)) {
                     TimeFilter.entries.forEachIndexed { i, f ->
                         SegmentedButton(
                             selected = f == filter,
@@ -329,7 +361,8 @@ fun DashboardContent(
                         Box(
                             Modifier
                                 .size(200.dp)
-                                .align(Alignment.CenterHorizontally),
+                                .align(Alignment.CenterHorizontally)
+                                .tourSpot(Spot.CHART),
                             contentAlignment = Alignment.Center
                         ) {
                             DonutChart(state.categories, Modifier.size(200.dp))
@@ -416,6 +449,30 @@ fun DashboardContent(
 // ============================================================================
 // Reusable pieces
 // ============================================================================
+
+/** "Take a quick tour": on Home until the user starts it or says no. */
+@Composable
+private fun TourCard(onStart: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(stringResource(R.string.tour_card_title), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.tour_card_text), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Row(Modifier.align(Alignment.End)) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.tour_card_no)) }
+                TextButton(onClick = onStart) { Text(stringResource(R.string.tour_card_start)) }
+            }
+        }
+    }
+}
 
 @Composable
 private fun EmptyState(periodLabel: String, onAddExpense: () -> Unit) {

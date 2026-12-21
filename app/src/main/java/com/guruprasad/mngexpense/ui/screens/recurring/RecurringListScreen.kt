@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.recurring
 
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
 import com.guruprasad.mngexpense.R
 import com.guruprasad.mngexpense.ui.navigation.MenuButton
 import androidx.compose.ui.res.pluralStringResource
@@ -102,6 +104,7 @@ fun RecurringListContent(
             if (state.rules.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
+                    modifier = Modifier.tourSpot(Spot.RECURRING_ADD),
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.recurring_add)) }
                 )
@@ -244,7 +247,7 @@ private fun EmptyRecurring(onAdd: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onAdd) {
+            Button(onClick = onAdd, modifier = Modifier.tourSpot(Spot.RECURRING_ADD)) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.add_recurring_expense))

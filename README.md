@@ -490,6 +490,13 @@ Keep track of money you **lent to** or **borrowed from** people: *"Rahul owes me
 - **Not spending:** entries never count in totals, charts, budgets or reports. They are included in **backups**; restoring a backup made before this feature keeps the entries on the phone.
 - Code: `domain/Debt.kt` (unit-tested), `data/repository/DebtRepository.kt`, `ui/screens/debt/`. Database v6 adds the `debts` and `debt_payments` tables.
 
+## 🧭 Tour and App guide
+
+- **Quick tour of Home:** a card on Home offers it once, after the welcome screens and to people updating. Five tips: Add expense, the period, the chart, search and the menu. It never starts on its own.
+- **Menu → App guide:** 9 short how-tos (tile and widget, shake, Pay after adding, budgets, recurring, Lend & borrow, search, backups). Each opens the real screen and dims everything except the control it explains, with **Next**, **Skip** and **Back** to leave.
+- A tip whose control isn't on screen (e.g. the chart before any expense) is shown in the middle instead. During a tip a screen reader reads only the tip.
+- Screens mark their controls with `Modifier.tourSpot(Spot.…)`. Code: `ui/tour/` (`Tour.kt` has the guides and steps, unit-tested).
+
 ## 💸 Pay after adding
 
 Add an expense and go straight to your payment app, without closing MngExpense first. **Off by default**; turn it on and choose the app in **Settings → Pay after adding**.
@@ -564,6 +571,7 @@ MngExpense is available in **English, मराठी (Marathi) and हिंद
 - [x] 🤝 Lend & borrow
 - [x] 👋 Welcome screens
 - [x] 💸 Pay after adding
+- [x] 🧭 Tour and App guide
 
 ---
 

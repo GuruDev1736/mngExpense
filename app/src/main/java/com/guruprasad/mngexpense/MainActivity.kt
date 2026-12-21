@@ -70,6 +70,12 @@ import com.guruprasad.mngexpense.ui.screens.onboarding.OnboardingScreen
 import com.guruprasad.mngexpense.ui.screens.onboarding.OnboardingState
 import com.guruprasad.mngexpense.ui.screens.onboarding.OnboardingViewModel
 import com.guruprasad.mngexpense.ui.theme.MngExpenseTheme
+import com.guruprasad.mngexpense.ui.tour.GuideScreen
+import com.guruprasad.mngexpense.ui.tour.LocalTour
+import com.guruprasad.mngexpense.ui.tour.TourOverlay
+import com.guruprasad.mngexpense.ui.tour.TourViewModel
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.guruprasad.mngexpense.ui.update.AppUpdateHost
 import com.guruprasad.mngexpense.ui.update.AppReviewHost
 import com.guruprasad.mngexpense.ui.update.NotificationPermissionHost
@@ -84,6 +90,7 @@ class MainActivity : ComponentActivity() {
     private var navRequestCount = 0
 
     private val onboarding: OnboardingViewModel by viewModels { OnboardingViewModel.Factory }
+    private val tour: TourViewModel by viewModels()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase)) // Android 7–12: the language chosen in the app
@@ -109,7 +116,15 @@ class MainActivity : ComponentActivity() {
                             navRequest = NavRequest(ExpenseRoute(), ++navRequestCount)
                         })
                         onboardingState == OnboardingState.CHECKING -> Surface(Modifier.fillMaxSize()) {}
-                        onboardingState != OnboardingState.SHOWING -> AppNavigation(navRequest = navRequest)
+                        onboardingState != OnboardingState.SHOWING -> CompositionLocalProvider(LocalTour provides tour.controller) {
+                            Box(Modifier.fillMaxSize()) {
+                                // During a tour, a screen reader reads only the tip
+                                Box(if (tour.controller.guide != null) Modifier.clearAndSetSemantics { } else Modifier) {
+                                    AppNavigation(navRequest = navRequest)
+                                }
+                                TourOverlay(tour.controller)
+                            }
+                        }
                     }
                 }
                 // Welcome screens still to come: none of the first-launch questions yet
@@ -158,6 +173,7 @@ class MainActivity : ComponentActivity() {
             else -> return
         }
         onboarding.postpone() // a new user wanting to add an expense right now can
+        tour.controller.stop() // a tip would point at the screen being left
         navRequest = NavRequest(route, ++navRequestCount)
     }
 
@@ -425,6 +441,13 @@ fun AppNavigation(navRequest: NavRequest? = null) {
                 }
                 entry<CategoriesRoute> {
                     CategoriesScreen(onBack = { goBack() })
+                }
+                entry<GuideRoute> {
+                    val tour = LocalTour.current
+                    GuideScreen(onBack = { goBack() }, onOpen = { guide ->
+                        open(guide.route)
+                        tour?.start(guide)
+                    })
                 }
                 entry<BackupRoute> {
                     BackupScreen(onBack = { goBack() })

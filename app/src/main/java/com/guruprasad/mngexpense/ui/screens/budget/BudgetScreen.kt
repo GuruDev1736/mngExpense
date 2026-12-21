@@ -81,6 +81,8 @@ import com.guruprasad.mngexpense.ui.common.budgetLeftText
 import com.guruprasad.mngexpense.ui.common.budgetPaceText
 import com.guruprasad.mngexpense.ui.common.color
 import com.guruprasad.mngexpense.util.money
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
 import com.guruprasad.mngexpense.util.currencySymbol
 import java.time.LocalDate
 import java.time.YearMonth
@@ -211,7 +213,10 @@ fun BudgetContent(
                 )
             }
             items(state.categories, key = { it.category.key }) { row ->
-                CategoryRow(row, onClick = { edit(row.category) })
+                val first = row == state.categories.first()
+                Box(if (first) Modifier.tourSpot(Spot.BUDGET_CATEGORY) else Modifier) {
+                    CategoryRow(row, onClick = { edit(row.category) })
+                }
             }
 
             item {
@@ -242,7 +247,7 @@ fun BudgetContent(
 private fun OverallCard(state: BudgetScreenState, onEdit: () -> Unit) {
     val status = state.overall
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = onEdit),
+        Modifier.fillMaxWidth().tourSpot(Spot.BUDGET_OVERALL).clickable(onClick = onEdit),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

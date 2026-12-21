@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.transactions
 
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
 import androidx.compose.ui.res.pluralStringResource
 import com.guruprasad.mngexpense.ui.navigation.MenuButton
 import com.guruprasad.mngexpense.util.AppText
@@ -199,6 +201,7 @@ fun TransactionsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
+                    .tourSpot(Spot.TRANSACTIONS_SEARCH)
                     .focusRequester(focus)
             )
 
@@ -206,8 +209,10 @@ fun TransactionsContent(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+                    .tourSpot(Spot.TRANSACTIONS_FILTERS)
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

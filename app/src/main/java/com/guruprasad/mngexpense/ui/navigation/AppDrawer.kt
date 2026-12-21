@@ -61,6 +61,11 @@ import com.guruprasad.mngexpense.CategoriesRoute
 import com.guruprasad.mngexpense.DashboardRoute
 import com.guruprasad.mngexpense.DebtListRoute
 import com.guruprasad.mngexpense.DebtRoute
+import com.guruprasad.mngexpense.GuideRoute
+import com.guruprasad.mngexpense.ui.tour.Spot
+import com.guruprasad.mngexpense.ui.tour.tourSpot
+import androidx.compose.material.icons.automirrored.filled.Help
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import com.guruprasad.mngexpense.R
 import com.guruprasad.mngexpense.QuickAddRoute
 import com.guruprasad.mngexpense.RecurringListRoute
@@ -95,7 +100,8 @@ enum class DrawerItem(
     BACKUP(R.string.backup_title, Icons.Outlined.Backup, Icons.Filled.Backup, null, BackupRoute, group = 1),
     QUICK_ADD(R.string.settings_quick_add, Icons.Outlined.Widgets, Icons.Filled.Widgets, null, QuickAddRoute, group = 1),
     SHAKE(R.string.settings_shake, Icons.Outlined.Vibration, Icons.Filled.Vibration, null, ShakeRoute, group = 1),
-    SETTINGS(R.string.tab_settings, Icons.Outlined.Settings, Icons.Filled.Settings, TopLevelTab.SETTINGS, SettingsRoute, group = 2);
+    SETTINGS(R.string.tab_settings, Icons.Outlined.Settings, Icons.Filled.Settings, TopLevelTab.SETTINGS, SettingsRoute, group = 2),
+    GUIDE(R.string.guide_title, Icons.AutoMirrored.Outlined.HelpOutline, Icons.AutoMirrored.Filled.Help, null, GuideRoute, group = 2);
 
     companion object {
         /** The item to highlight while [route] is on screen (forms count as their list). */
@@ -110,6 +116,7 @@ enum class DrawerItem(
             QuickAddRoute -> QUICK_ADD
             ShakeRoute -> SHAKE
             SettingsRoute -> SETTINGS
+            GuideRoute -> GUIDE
             else -> null
         }
     }
@@ -122,7 +129,7 @@ val LocalOpenDrawer = staticCompositionLocalOf<(() -> Unit)?> { null }
 @Composable
 fun MenuButton() {
     val open = LocalOpenDrawer.current ?: return
-    IconButton(onClick = open) {
+    IconButton(onClick = open, modifier = Modifier.tourSpot(Spot.MENU)) {
         Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.cd_open_menu))
     }
 }

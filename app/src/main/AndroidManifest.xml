@@ -19,11 +19,12 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
 
-    <!-- Android 11+: lets the app see installed UPI apps, for Settings → Pay after adding -->
+    <!-- Android 11+: lets the app see installed UPI apps, for Settings → Pay after adding.
+         The host matters: apps that handle upi://pay stay hidden when only the scheme is asked for. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="upi" />
+            <data android:scheme="upi" android:host="pay" />
         </intent>
     </queries>
 

@@ -36,6 +36,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.guruprasad.mngexpense.data.service.ShakeService
 import com.guruprasad.mngexpense.domain.Category
+import com.guruprasad.mngexpense.ui.screens.account.AccountScreen
+import com.guruprasad.mngexpense.ui.screens.account.AccountViewModel
+import com.guruprasad.mngexpense.ui.screens.account.SignInPrompt
 import com.guruprasad.mngexpense.ui.screens.backup.BackupScreen
 import com.guruprasad.mngexpense.ui.screens.backup.RestorePrompt
 import com.guruprasad.mngexpense.ui.screens.budget.BudgetScreen
@@ -91,6 +94,7 @@ class MainActivity : ComponentActivity() {
 
     private val onboarding: OnboardingViewModel by viewModels { OnboardingViewModel.Factory }
     private val tour: TourViewModel by viewModels()
+    private val account: AccountViewModel by viewModels { AccountViewModel.Factory }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase)) // Android 7–12: the language chosen in the app
@@ -110,25 +114,33 @@ class MainActivity : ComponentActivity() {
                 val onboardingState by onboarding.state.collectAsStateWithLifecycle()
                 // New installs: the welcome screens, which also offer to restore a backup and
                 // turn on notifications
-                Crossfade(onboardingState == OnboardingState.SHOWING, label = "welcome") { showing ->
-                    when {
-                        showing -> OnboardingScreen(onboarding, onAddExpense = {
+                // Then, once, the sign-in screen, which can be skipped
+                val stage = when (onboardingState) {
+                    OnboardingState.CHECKING -> Stage.CHECKING
+                    OnboardingState.SHOWING -> Stage.WELCOME
+                    OnboardingState.DONE if account.showPrompt -> Stage.SIGN_IN
+                    else -> Stage.APP
+                }
+                Crossfade(stage, label = "welcome") { shown ->
+                    when (shown) {
+                        Stage.WELCOME -> OnboardingScreen(onboarding, onAddExpense = {
                             navRequest = NavRequest(ExpenseRoute(), ++navRequestCount)
                         })
-                        onboardingState == OnboardingState.CHECKING -> Surface(Modifier.fillMaxSize()) {}
-                        onboardingState != OnboardingState.SHOWING -> CompositionLocalProvider(LocalTour provides tour.controller) {
+                        Stage.CHECKING -> Surface(Modifier.fillMaxSize()) {}
+                        Stage.SIGN_IN -> SignInPrompt(account)
+                        Stage.APP -> CompositionLocalProvider(LocalTour provides tour.controller) {
                             Box(Modifier.fillMaxSize()) {
                                 // During a tour, a screen reader reads only the tip
                                 Box(if (tour.controller.guide != null) Modifier.clearAndSetSemantics { } else Modifier) {
-                                    AppNavigation(navRequest = navRequest)
+                                    AppNavigation(account, navRequest = navRequest)
                                 }
                                 TourOverlay(tour.controller)
                             }
                         }
                     }
                 }
-                // Welcome screens still to come: none of the first-launch questions yet
-                if (onboardingState != OnboardingState.DONE) return@MngExpenseTheme
+                // Welcome or sign-in still to come: none of the first-launch questions yet
+                if (onboardingState != OnboardingState.DONE || stage != Stage.APP) return@MngExpenseTheme
                 // First launch after a reinstall: "Restore your backup?"
                 RestorePrompt()
                 // Google Play in-app updates: offers a new version, "Restart" when it's downloaded
@@ -173,6 +185,7 @@ class MainActivity : ComponentActivity() {
             else -> return
         }
         onboarding.postpone() // a new user wanting to add an expense right now can
+        account.postponePrompt()
         tour.controller.stop() // a tip would point at the screen being left
         navRequest = NavRequest(route, ++navRequestCount)
     }
@@ -272,11 +285,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** What fills the window. */
+private enum class Stage { CHECKING, WELCOME, SIGN_IN, APP }
+
 /** Ask [AppNavigation] to open [route]; [id] makes a repeated request for the same screen distinct. */
 data class NavRequest(val route: NavKey, val id: Int)
 
 @Composable
-fun AppNavigation(navRequest: NavRequest? = null) {
+fun AppNavigation(account: AccountViewModel, navRequest: NavRequest? = null) {
     // The back stack: a list of routes. The last one is shown on screen.
     // It always starts with the dashboard, so Back from any tab goes Home first.
     val backStack = rememberNavBackStack(DashboardRoute)
@@ -441,6 +457,9 @@ fun AppNavigation(navRequest: NavRequest? = null) {
                 }
                 entry<CategoriesRoute> {
                     CategoriesScreen(onBack = { goBack() })
+                }
+                entry<AccountRoute> {
+                    AccountScreen(account, onBack = { goBack() })
                 }
                 entry<GuideRoute> {
                     val tour = LocalTour.current

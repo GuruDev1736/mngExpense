@@ -473,11 +473,23 @@ Every permission is optional. Apart from notifications and storage, they are all
 New installs see four short screens, once; people updating never do (`OnboardingPolicy`):
 
 1. **Welcome**, with the language choice and **I have a backup**
-2. **Your data is yours**: no account, no ads, expenses stay on the phone, and what a crash report contains
+2. **Your data is yours**: no account needed, no ads, expenses stay on the phone, and what a crash report contains
 3. **Try it**: tap a few items and watch the chart grow (a demo, nothing is saved)
 4. **Make it yours**: home currency, monthly budget and daily reminder, all optional
 
 They can be skipped, and continue on the same screen if the app is closed midway. Opening the app from the tile, the widget or a shortcut goes straight to *Add expense*; the welcome screens wait for the next normal launch. The animations are drawn in Compose and follow the phone's *Remove animations* setting.
+
+## 👤 Account (optional)
+
+Sign up or sign in with **email and password** or **Google** (Firebase Authentication). Asked once, after the welcome screens or an update, with **Skip**; later in **Menu → Account**, which also has *Sign out* and *Delete account*. Forgotten passwords are reset by email.
+
+- Stored: name, email, sign-in method, and when the account was created and last used. In Firebase Authentication and, as `users/<uid>`, in Realtime Database (`UserRecords`); *Delete account* removes both.
+- **Database rules:** publish [`database.rules.json`](database.rules.json) in the Firebase console (Realtime Database → Rules). Each user can then reach only their own record, and nobody else can read any.
+- **Expenses stay on the phone** and aren't linked to or backed up to the account.
+- Opening the app from the tile, a shortcut or a notification goes straight there; the question waits for the next normal launch.
+- **Google sign-in setup:** in the Firebase console, enable *Google* under Authentication → Sign-in method, add the SHA-1 of every signing key (debug, upload, and Play's app signing key), then download `google-services.json` again. Until the file contains a web client ID, the Google button is hidden.
+
+Code: `data/account/` (rules unit-tested) and `ui/screens/account/`.
 
 ## 🤝 Lend & borrow
 
@@ -572,6 +584,7 @@ MngExpense is available in **English, मराठी (Marathi) and हिंद
 - [x] 👋 Welcome screens
 - [x] 💸 Pay after adding
 - [x] 🧭 Tour and App guide
+- [x] 👤 Optional account
 
 ---
 

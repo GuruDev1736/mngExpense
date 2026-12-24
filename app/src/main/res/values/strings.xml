@@ -652,8 +652,8 @@
     <string name="onb_welcome_title">Know where your money goes</string>
     <string name="onb_welcome_text">A simple, private way to track what you spend.</string>
     <string name="onb_private_title">Your data is yours</string>
-    <string name="onb_no_account">No account</string>
-    <string name="onb_no_account_desc">Just open it and start</string>
+    <string name="onb_no_account">No account needed</string>
+    <string name="onb_no_account_desc">Sign in only if you want to</string>
     <string name="onb_no_ads">No ads</string>
     <string name="onb_no_ads_desc">Nothing between you and your numbers</string>
     <string name="onb_on_phone">Stays on your phone</string>
@@ -752,4 +752,45 @@
     <string name="tip_backup_text">Saves everything to one file in your Documents folder. The file stays even if you uninstall the app.</string>
     <string name="tip_schedule_title">Automatic backups</string>
     <string name="tip_schedule_text">Choose daily, weekly or monthly, and backups happen on their own.</string>
+
+    <!-- Account (optional sign-in) -->
+    <string name="account_title">Account</string>
+    <string name="account_skip">Skip</string>
+    <string name="account_hero_new">Nice to meet you!</string>
+    <string name="account_hero_new_sub">What should we call you?</string>
+    <string name="account_hello">Hi, %1$s!</string>
+    <string name="account_hello_sub">Let\'s create your account</string>
+    <string name="account_hero_back">Good to see you again!</string>
+    <string name="account_hero_back_sub">Sign in to your account</string>
+    <string name="account_sign_up">Sign up</string>
+    <string name="account_privacy">Optional. We store your name and email. Your expenses stay on this phone and aren\'t backed up to the account.</string>
+    <string name="account_google">Continue with Google</string>
+    <string name="account_or">or</string>
+    <string name="account_name">Name</string>
+    <string name="account_email">Email</string>
+    <string name="account_password">Password</string>
+    <string name="account_password_hint">At least %1$d characters</string>
+    <string name="account_show_password">Show password</string>
+    <string name="account_hide_password">Hide password</string>
+    <string name="account_create">Create account</string>
+    <string name="account_sign_in">Sign in</string>
+    <string name="account_forgot">Forgot password?</string>
+    <string name="account_reset_sent">If %1$s has an account, a link to set a new password is on its way. Check spam too.</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_text">Your name and email are removed for good. The expenses on this phone stay.</string>
+    <string name="account_delete_google">Google will ask you to confirm it\'s you.</string>
+    <string name="account_error_name">Enter your name</string>
+    <string name="account_error_email">Enter a valid email address</string>
+    <string name="account_error_password">Enter your password</string>
+    <string name="account_error_short">Use at least %1$d characters</string>
+    <string name="account_error_wrong">Wrong email or password</string>
+    <string name="account_error_other_account">That\'s a different Google account. Choose the one you signed in with.</string>
+    <string name="account_error_in_use">This email already has an account. Sign in instead.</string>
+    <string name="account_error_disabled">This account has been disabled</string>
+    <string name="account_error_too_many">Too many tries. Wait a few minutes and try again.</string>
+    <string name="account_error_offline">No internet connection. Try again when you\'re online.</string>
+    <string name="account_error_no_google">Add a Google account in your phone\'s settings first</string>
+    <string name="account_error_other">Something went wrong. Please try again.</string>
 </resources>

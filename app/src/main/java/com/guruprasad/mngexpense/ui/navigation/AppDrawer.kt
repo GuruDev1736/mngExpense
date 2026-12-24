@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Category
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.EventRepeat
@@ -55,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import com.guruprasad.mngexpense.AccountRoute
 import com.guruprasad.mngexpense.BackupRoute
 import com.guruprasad.mngexpense.BudgetsRoute
 import com.guruprasad.mngexpense.CategoriesRoute
@@ -101,7 +104,8 @@ enum class DrawerItem(
     QUICK_ADD(R.string.settings_quick_add, Icons.Outlined.Widgets, Icons.Filled.Widgets, null, QuickAddRoute, group = 1),
     SHAKE(R.string.settings_shake, Icons.Outlined.Vibration, Icons.Filled.Vibration, null, ShakeRoute, group = 1),
     SETTINGS(R.string.tab_settings, Icons.Outlined.Settings, Icons.Filled.Settings, TopLevelTab.SETTINGS, SettingsRoute, group = 2),
-    GUIDE(R.string.guide_title, Icons.AutoMirrored.Outlined.HelpOutline, Icons.AutoMirrored.Filled.Help, null, GuideRoute, group = 2);
+    GUIDE(R.string.guide_title, Icons.AutoMirrored.Outlined.HelpOutline, Icons.AutoMirrored.Filled.Help, null, GuideRoute, group = 2),
+    ACCOUNT(R.string.account_title, Icons.Outlined.AccountCircle, Icons.Filled.AccountCircle, null, AccountRoute, group = 2);
 
     companion object {
         /** The item to highlight while [route] is on screen (forms count as their list). */
@@ -117,6 +121,7 @@ enum class DrawerItem(
             ShakeRoute -> SHAKE
             SettingsRoute -> SETTINGS
             GuideRoute -> GUIDE
+            AccountRoute -> ACCOUNT
             else -> null
         }
     }

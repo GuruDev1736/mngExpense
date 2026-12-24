@@ -17,8 +17,8 @@ android {
         applicationId = "com.guruprasad.mngexpense"
         minSdk = 24
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.5.1"
+        versionCode = 7
+        versionName = "1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -85,6 +85,11 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.auth) // Optional account: email + password, Google
+    implementation(libs.firebase.database) // Name and email of signed-in users
+    implementation(libs.androidx.credentials) // Google's account picker
+    implementation(libs.androidx.credentials.play.services) // the same, on Android 13 and older
+    implementation(libs.googleid)
     implementation(libs.play.app.update) // Google Play in-app updates
     implementation(libs.play.review) // Google Play in-app review ("Rate this app")
     // Not used directly: Google Play services (via Firebase and Play libraries) still ask for

@@ -12,7 +12,28 @@
           "package_name": "com.guruprasad.mngexpense"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "20356322112-3654gorifdtdlt4keineq6k7onfbqjd0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.guruprasad.mngexpense",
+            "certificate_hash": "9c4b981e32a517400b0883ce1e7ebeb9820e61c6"
+          }
+        },
+        {
+          "client_id": "20356322112-g0scslj8er69cjmvgcggr29dl6s1cvig.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.guruprasad.mngexpense",
+            "certificate_hash": "e67030d4f43d857b501c52ea6c3b3a401d4bfb19"
+          }
+        },
+        {
+          "client_id": "20356322112-3bsf7lmp512ko68ceuujjotfh52oebfd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCoXADkY7pG4CYvree9DQuICk2FEY1_eqs"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "20356322112-3bsf7lmp512ko68ceuujjotfh52oebfd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     },
@@ -31,7 +57,20 @@
           "package_name": "com.guruprasad.mngexpense.debug"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "20356322112-huo5b0g5qtnhd6cdado8iqcvigiesd5m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.guruprasad.mngexpense.debug",
+            "certificate_hash": "141cd49ef6bef2d8e695e073b68a051369081888"
+          }
+        },
+        {
+          "client_id": "20356322112-3bsf7lmp512ko68ceuujjotfh52oebfd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCoXADkY7pG4CYvree9DQuICk2FEY1_eqs"
@@ -39,7 +78,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "20356322112-3bsf7lmp512ko68ceuujjotfh52oebfd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

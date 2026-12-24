@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.glance.appwidget.updateAll
 import com.guruprasad.mngexpense.data.update.AppUpdates
 import com.guruprasad.mngexpense.data.review.AppReview
+import com.guruprasad.mngexpense.data.account.AccountRepository
 import com.guruprasad.mngexpense.data.backup.BackupRepository
 import com.guruprasad.mngexpense.data.backup.BackupWorker
 import com.guruprasad.mngexpense.data.reminder.DailyReminder
@@ -68,6 +69,9 @@ class MngExpenseApp : Application() {
 
     /** Lend & borrow. Not expenses: no widget refresh or budget check needed. */
     val debtRepository: DebtRepository by lazy { DebtRepository(database) }
+
+    /** Optional sign-in. Expenses are not part of it. */
+    val accountRepository: AccountRepository by lazy { AccountRepository(this, appScope) }
 
     val reportExporter: ReportExporter by lazy { ReportExporter(this, expenseRepository) }
 

@@ -1,6 +1,6 @@
 # MngExpense Privacy Policy
 
-**Effective date:** 17 December 2026
+**Effective date:** 23 December 2026
 
 MngExpense ("the app") is an expense tracker for Android, developed by Guruprasad ("we"). This
 policy explains what data the app handles and why.
@@ -8,8 +8,9 @@ policy explains what data the app handles and why.
 ## Summary
 
 - Your expenses, budgets, categories, lend & borrow entries and settings are stored **only on your device**.
-- We have **no account system, no servers and no ads**, and we never sell data.
-- The only data sent off your device is **crash reports**, through Google Firebase Crashlytics.
+- An account is **optional**. If you create one, we store your **name and email address** with Google Firebase.
+- There are **no ads**, and we never sell data.
+- The only data sent off your device is your account details (if you sign in) and **crash reports**, both through Google Firebase.
 
 ## Data stored on your device
 
@@ -20,7 +21,7 @@ policy explains what data the app handles and why.
 | Settings (currency, exchange rates, reminders, backup schedule) | The app's private storage |
 | Backup files (only if you make a backup or turn on scheduled backups) | `Documents/MngExpense/Backups` on your device |
 
-We cannot see any of this data. The app doesn't read your contacts: names in Lend & borrow are only what
+We cannot see any of this data, whether you sign in or not. The app doesn't read your contacts: names in Lend & borrow are only what
 you type. A payment reminder is sent only if you choose to, through the app you pick (such as a
 messaging app), and that app's own privacy policy then applies.
 
@@ -31,6 +32,20 @@ manager.
 If Android's own device backup (Google backup) is on, Android may include the app's data in your
 device backup to your Google account. This is controlled by your Android settings and covered by
 Google's privacy policy.
+
+## Data sent off your device: your account (optional)
+
+You can use the whole app without an account. If you create one, Firebase Authentication and Firebase
+Realtime Database (both provided by Google) store:
+
+- your name and email address, which we can see
+- your password, if you use one, in scrambled (hashed) form. We never see it
+- with Google sign-in: the name, email address and profile picture link of the Google account you choose
+- a user ID, how you sign in (Google or password), and when the account was created and last used. Firebase also logs IP addresses for security
+
+We use this to sign you in and to know who uses the app. Your expenses are not
+part of the account and are not backed up to it. We keep account details until you delete the account:
+**Menu → Account → Delete account**, or write to the address below.
 
 ## Data sent off your device: crash reports
 
@@ -60,13 +75,14 @@ that needs that permission.
 
 ## Sharing
 
-We don't share, sell or rent your data to anyone. Crash reports go only to Firebase Crashlytics, as
-described above.
+We don't share, sell or rent your data to anyone. Account details and crash reports are
+processed for us by Google Firebase, as described above.
 
 ## Your choices
 
 - **Delete your data:** uninstall the app, or clear its storage in Android settings. Delete backup
   files from `Documents/MngExpense/Backups` with a file manager.
+- **Delete your account:** Menu → Account → Delete account. Uninstalling the app doesn't delete it.
 - **Crash reports:** sent automatically. Uninstalling the app stops them.
 
 ## Children

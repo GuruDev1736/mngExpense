@@ -242,21 +242,29 @@ private fun PageDots(current: Int, palette: PagePalette) {
     }
 }
 
+/** The page now deciding the bar icons: one fading out must not undo what the next one set. */
+private var barIconsOwner: Any? = null
+
 /** Status and navigation bar icons that stay readable on each page; put back when leaving. */
 @Composable
-private fun StatusBarIcons(dark: Boolean) {
+internal fun StatusBarIcons(dark: Boolean) {
     val view = LocalView.current
     val window = LocalActivity.current?.window ?: return
     val normal = !isSystemInDarkTheme()
     val controller = remember(window, view) { WindowCompat.getInsetsController(window, view) }
+    val owner = remember { Any() }
     LaunchedEffect(dark) {
+        barIconsOwner = owner
         controller.isAppearanceLightStatusBars = dark
         controller.isAppearanceLightNavigationBars = dark
     }
     DisposableEffect(controller, normal) {
         onDispose {
-            controller.isAppearanceLightStatusBars = normal
-            controller.isAppearanceLightNavigationBars = normal
+            if (barIconsOwner === owner) {
+                controller.isAppearanceLightStatusBars = normal
+                controller.isAppearanceLightNavigationBars = normal
+                barIconsOwner = null
+            }
         }
     }
 }

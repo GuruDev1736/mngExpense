@@ -37,6 +37,9 @@ import kotlinx.serialization.Serializable
 /** Monthly budgets: overall + per category. */
 @Serializable data object BudgetsRoute : NavKey
 
+/** Menu → Account: sign in, or the account when signed in. */
+@Serializable data object AccountRoute : NavKey
+
 /** Menu → App guide: how-tos shown on the real screens. */
 @Serializable data object GuideRoute : NavKey
 

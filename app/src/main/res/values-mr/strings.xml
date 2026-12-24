@@ -561,8 +561,8 @@
     <string name="onb_welcome_title">तुमचा पैसा कुठे जातो ते पाहा</string>
     <string name="onb_welcome_text">खर्च नोंदवण्याचा सोपा आणि खासगी मार्ग.</string>
     <string name="onb_private_title">तुमची माहिती फक्त तुमची</string>
-    <string name="onb_no_account">खाते नको</string>
-    <string name="onb_no_account_desc">फक्त उघडा आणि सुरू करा</string>
+    <string name="onb_no_account">खात्याची गरज नाही</string>
+    <string name="onb_no_account_desc">हवे असेल तरच साइन इन करा</string>
     <string name="onb_no_ads">जाहिराती नाहीत</string>
     <string name="onb_no_ads_desc">तुम्ही आणि तुमचे आकडे, मध्ये काही नाही</string>
     <string name="onb_on_phone">तुमच्या फोनवरच राहते</string>
@@ -661,4 +661,45 @@
     <string name="tip_backup_text">सगळे Documents फोल्डरमधील एका फाइलमध्ये सेव्ह होते. ॲप अनइन्स्टॉल केले तरी फाइल राहते.</string>
     <string name="tip_schedule_title">आपोआप बॅकअप</string>
     <string name="tip_schedule_text">रोज, आठवड्याला किंवा महिन्याला निवडा, बॅकअप आपोआप होईल.</string>
+
+    <!-- Account (optional sign-in) -->
+    <string name="account_title">खाते</string>
+    <string name="account_skip">वगळा</string>
+    <string name="account_hero_new">भेटून आनंद झाला!</string>
+    <string name="account_hero_new_sub">तुम्हाला काय म्हणू?</string>
+    <string name="account_hello">नमस्कार, %1$s!</string>
+    <string name="account_hello_sub">चला, तुमचे खाते तयार करूया</string>
+    <string name="account_hero_back">पुन्हा भेटून आनंद झाला!</string>
+    <string name="account_hero_back_sub">तुमच्या खात्यात साइन इन करा</string>
+    <string name="account_sign_up">साइन अप करा</string>
+    <string name="account_privacy">ऐच्छिक आहे. आम्ही तुमचे नाव आणि ईमेल साठवतो. तुमचे खर्च या फोनवरच राहतात, खात्यात त्यांचा बॅकअप होत नाही.</string>
+    <string name="account_google">Google ने पुढे जा</string>
+    <string name="account_or">किंवा</string>
+    <string name="account_name">नाव</string>
+    <string name="account_email">ईमेल</string>
+    <string name="account_password">पासवर्ड</string>
+    <string name="account_password_hint">किमान %1$d अक्षरे</string>
+    <string name="account_show_password">पासवर्ड दाखवा</string>
+    <string name="account_hide_password">पासवर्ड लपवा</string>
+    <string name="account_create">खाते तयार करा</string>
+    <string name="account_sign_in">साइन इन करा</string>
+    <string name="account_forgot">पासवर्ड विसरलात?</string>
+    <string name="account_reset_sent">%1$s चे खाते असल्यास नवीन पासवर्ड सेट करण्याची लिंक पाठवली आहे. स्पॅमही तपासा.</string>
+    <string name="account_sign_out">साइन आउट करा</string>
+    <string name="account_delete">खाते हटवा</string>
+    <string name="account_delete_title">तुमचे खाते हटवायचे?</string>
+    <string name="account_delete_text">तुमचे नाव आणि ईमेल कायमचे काढले जातील. या फोनवरील खर्च तसेच राहतील.</string>
+    <string name="account_delete_google">हे तुम्हीच आहात याची Google खात्री करेल.</string>
+    <string name="account_error_name">तुमचे नाव लिहा</string>
+    <string name="account_error_email">योग्य ईमेल पत्ता लिहा</string>
+    <string name="account_error_password">तुमचा पासवर्ड लिहा</string>
+    <string name="account_error_short">किमान %1$d अक्षरे वापरा</string>
+    <string name="account_error_wrong">ईमेल किंवा पासवर्ड चुकीचा आहे</string>
+    <string name="account_error_other_account">हे वेगळे Google खाते आहे. ज्याने साइन इन केले तेच निवडा.</string>
+    <string name="account_error_in_use">या ईमेलचे आधीच खाते आहे. साइन इन करा.</string>
+    <string name="account_error_disabled">हे खाते बंद केले आहे</string>
+    <string name="account_error_too_many">खूप वेळा प्रयत्न झाले. काही मिनिटांनी पुन्हा प्रयत्न करा.</string>
+    <string name="account_error_offline">इंटरनेट नाही. ऑनलाइन आल्यावर पुन्हा प्रयत्न करा.</string>
+    <string name="account_error_no_google">आधी फोनच्या सेटिंग्जमध्ये Google खाते जोडा</string>
+    <string name="account_error_other">काहीतरी चुकले. पुन्हा प्रयत्न करा.</string>
 </resources>

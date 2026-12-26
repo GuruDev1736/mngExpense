@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.setting
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import androidx.compose.material3.TimePicker
 import com.guruprasad.mngexpense.ui.navigation.MenuButton
 import androidx.compose.material3.rememberTimePickerState
@@ -248,6 +251,7 @@ fun ShakeSettingsScreen(onBack: () -> Unit) {
                         onCheckedChange = { on ->
                             enabled = on
                             ShakePrefs.setEnabled(context, on)
+                            Analytics.log(AppEvent.SHAKE_CHANGED, Detail("enabled", on))
                             if (on) {
                                 ShakeService.start(context)
                                 if (!perms.overlay) {
@@ -382,6 +386,7 @@ private fun QuickTileCard() {
                         SystemIcon.createWithResource(context, R.drawable.ic_tile_add_expense),
                         context.mainExecutor
                     ) { result ->
+                        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED) Analytics.log(AppEvent.TILE_ADDED)
                         status = when (result) {
                             StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> resources.getString(R.string.tile_added)
                             StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> resources.getString(R.string.tile_already_added)
@@ -490,7 +495,10 @@ private fun LanguageCard() {
                                 .fillMaxWidth()
                                 .clickable {
                                     picking = false
-                                    if (language != current && activity != null) AppLanguage.set(activity, language)
+                                    if (language != current && activity != null) {
+                                        Analytics.log(AppEvent.LANGUAGE_CHANGED, Detail("language", language))
+                                        AppLanguage.set(activity, language)
+                                    }
                                 }
                                 .padding(vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -573,6 +581,7 @@ private fun ReminderCard() {
                     onCheckedChange = {
                         reminderOn = it
                         ReminderPrefs.setEnabled(context, it)
+                        Analytics.log(AppEvent.DAILY_REMINDER_CHANGED, Detail("enabled", it))
                     },
                     modifier = Modifier.semantics { contentDescription = title }
                 )
@@ -610,6 +619,7 @@ private fun ReminderCard() {
                     time = java.time.LocalTime.of(state.hour, state.minute)
                     ReminderPrefs.setTime(context, time)
                     DailyReminder.schedule(context)
+                    Analytics.log(AppEvent.REMINDER_TIME_CHANGED)
                 }) { Text(stringResource(R.string.action_ok)) }
             },
             dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.action_cancel)) } }
@@ -640,6 +650,7 @@ private fun UpdateCard() {
                 return@clickable
             }
             checking = true
+            Analytics.log(AppEvent.UPDATE_CHECKED)
             message = null
             scope.launch {
                 message = when (val r = updates.check(manual = true)) {

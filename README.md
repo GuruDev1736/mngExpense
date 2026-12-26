@@ -181,7 +181,7 @@
 - **Material You** dynamic colour on Android 12+
 - Full **dark mode**
 - Indian number formatting (`₹2,36,750`)
-- **100% offline**: your data never leaves the device
+- **Works offline**: your expenses never leave the device
 - **Quick Settings tile**: tap *Add expense* in the notification shade, with today's total shown on the tile
 - **App shortcut**: long-press the app icon → *Add expense*, or pin it as its own home-screen icon
 - **Home-screen widget**: today's spending as a **pie or bar chart** (switch with tabs), plus an *Add expense* button
@@ -378,7 +378,7 @@ Set up a cost that repeats **once**, and MngExpense adds it for you on the right
 
 - **Home currency:** choose it in ⚙️ **Settings → Home currency** (₹ by default). Totals, charts, budgets, reports, notifications and the widget all use it. Switching only relabels amounts, it doesn't convert them, so set it to the currency you live in.
 - **Spent abroad?** On the add form, tap the currency code inside the amount field (e.g. **INR ▾**) and pick another one, such as USD. Enter the exchange rate (1 USD = 83.2 INR) and the app shows the converted amount right away.
-- **Rates are remembered:** the next USD expense suggests 83.2 again. The app stays 100% offline, so rates are never fetched from the internet. Use the rate from your bank, card statement or exchange receipt.
+- **Rates are remembered:** the next USD expense suggests 83.2 again. Rates are never fetched from the internet. Use the rate from your bank, card statement or exchange receipt.
 - **What you see:** lists show the home amount with what you actually paid underneath (₹8,320 / $100). Excel reports add *Paid in* and *Amount paid* columns, and PDFs show it next to the title.
 - Recurring expenses and budgets are in the home currency.
 
@@ -473,7 +473,7 @@ Every permission is optional. Apart from notifications and storage, they are all
 New installs see four short screens, once; people updating never do (`OnboardingPolicy`):
 
 1. **Welcome**, with the language choice and **I have a backup**
-2. **Your data is yours**: no account needed, no ads, expenses stay on the phone, and what a crash report contains
+2. **Your data is yours**: no account needed, no ads, expenses stay on the phone, and what the app does send (crash reports and which features are used)
 3. **Try it**: tap a few items and watch the chart grow (a demo, nothing is saved)
 4. **Make it yours**: home currency, monthly budget and daily reminder, all optional
 
@@ -490,6 +490,17 @@ Sign up or sign in with **email and password** or **Google** (Firebase Authentic
 - **Google sign-in setup:** in the Firebase console, enable *Google* under Authentication → Sign-in method, add the SHA-1 of every signing key (debug, upload, and Play's app signing key), then download `google-services.json` again. Until the file contains a web client ID, the Google button is hidden.
 
 Code: `data/account/` (rules unit-tested) and `ui/screens/account/`.
+
+---
+
+## 📈 Usage analytics
+
+Firebase Analytics shows which screens and features are used. Every screen is a `screen_view` with its own name (`ScreenNames.kt`), and every action is an event in the `AppEvent` enum, such as `expense_added`, `budget_set` or `opened_from`.
+
+- **Nothing the user writes is sent:** a detail can only be a yes/no or an enum value (`Detail`), so amounts, titles, notes and names can't get in. Usage isn't linked to the account, and the advertising ID permissions are removed.
+- **To add an event:** add it to `AppEvent` and call `Analytics.log(…)` where the action has *succeeded*. Renaming one starts its count again.
+- **To watch events live**, in Firebase → Analytics → DebugView: `adb shell setprop debug.firebase.analytics.app com.guruprasad.mngexpense.debug` (`.none.` turns it off).
+- **Debug builds** count under the separate `.debug` app: choose the right app at the top of the dashboard.
 
 ## 🤝 Lend & borrow
 
@@ -585,6 +596,7 @@ MngExpense is available in **English, मराठी (Marathi) and हिंद
 - [x] 💸 Pay after adding
 - [x] 🧭 Tour and App guide
 - [x] 👤 Optional account
+- [x] 📈 Usage analytics
 
 ---
 

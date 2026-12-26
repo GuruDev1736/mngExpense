@@ -1,5 +1,11 @@
 package com.guruprasad.mngexpense
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
+import com.guruprasad.mngexpense.data.analytics.EntryPoint
+import com.guruprasad.mngexpense.data.analytics.SIGN_IN_SCREEN
+import com.guruprasad.mngexpense.data.analytics.screenName
 import java.time.YearMonth
 import com.guruprasad.mngexpense.ui.screens.dashboard.DashboardMonthRequest
 import com.guruprasad.mngexpense.util.AppLanguage
@@ -108,7 +114,10 @@ class MainActivity : ComponentActivity() {
         ShakeService.createChannels(this)
         handleShakeIntent(intent)
         // Only on a fresh start — after rotation the back stack is already restored
-        if (savedInstanceState == null) handleNavigationIntent(intent)
+        if (savedInstanceState == null) {
+            logEntryPoint(intent)
+            handleNavigationIntent(intent)
+        }
         setContent {
             MngExpenseTheme {
                 val onboardingState by onboarding.state.collectAsStateWithLifecycle()
@@ -127,7 +136,10 @@ class MainActivity : ComponentActivity() {
                             navRequest = NavRequest(ExpenseRoute(), ++navRequestCount)
                         })
                         Stage.CHECKING -> Surface(Modifier.fillMaxSize()) {}
-                        Stage.SIGN_IN -> SignInPrompt(account)
+                        Stage.SIGN_IN -> {
+                            LaunchedEffect(Unit) { Analytics.screen(SIGN_IN_SCREEN) }
+                            SignInPrompt(account)
+                        }
                         Stage.APP -> CompositionLocalProvider(LocalTour provides tour.controller) {
                             Box(Modifier.fillMaxSize()) {
                                 // During a tour, a screen reader reads only the tip
@@ -158,7 +170,28 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         if (intent.action == Intent.ACTION_MAIN) onboarding.resume()
         handleShakeIntent(intent)
+        logEntryPoint(intent)
         handleNavigationIntent(intent)
+    }
+
+    /** Counts how often the tile, widget, shake, shortcut and notifications open the app. */
+    private fun logEntryPoint(intent: Intent?) {
+        // Reopened from the recent apps: Android repeats the old intent
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val name = intent.getStringExtra(EXTRA_ENTRY_POINT)
+        val entry = EntryPoint.entries.firstOrNull { it.name == name } ?: when {
+            intent.getBooleanExtra(ShakeService.EXTRA_FROM_SHAKE, false) -> EntryPoint.SHAKE
+            else -> when (intent.action) {
+                ACTION_ADD_EXPENSE -> EntryPoint.SHORTCUT // the others that add an expense say who they are
+                ACTION_OPEN_RECURRING -> EntryPoint.RECURRING_NOTIFICATION
+                ACTION_OPEN_BUDGETS -> EntryPoint.BUDGET_NOTIFICATION
+                ACTION_OPEN_BACKUP -> EntryPoint.BACKUP_NOTIFICATION
+                ACTION_OPEN_DEBT -> EntryPoint.DEBT_NOTIFICATION
+                ACTION_OPEN_MONTH -> EntryPoint.MONTHLY_SUMMARY
+                else -> return
+            }
+        }
+        Analytics.log(AppEvent.OPENED_FROM, Detail("source", entry))
     }
 
     private fun handleNavigationIntent(intent: Intent?) {
@@ -199,15 +232,22 @@ class MainActivity : ComponentActivity() {
         private const val EXTRA_MONTH = "month" // "2026-11"
         const val ACTION_OPEN_DEBT = "com.guruprasad.mngexpense.action.OPEN_DEBT"
         private const val EXTRA_DEBT_ID = "debt_id"
+        private const val EXTRA_ENTRY_POINT = "entry_point"
 
         /** Must match android:shortcutId in res/xml/shortcuts.xml */
         const val SHORTCUT_ADD_EXPENSE = "add_expense"
 
         /** Opens the app straight on the "Add expense" screen. */
-        fun addExpenseIntent(context: Context): Intent =
+        fun addExpenseIntent(context: Context, from: EntryPoint): Intent =
             Intent(context, MainActivity::class.java)
                 .setAction(ACTION_ADD_EXPENSE)
+                .putExtra(EXTRA_ENTRY_POINT, from.name)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+        /** Opens the app where it was, or on Home. */
+        fun homeIntent(context: Context, from: EntryPoint): Intent =
+            Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_ENTRY_POINT, from.name)
 
         /** Opens the app on the "Recurring expenses" list. */
         fun recurringListIntent(context: Context): Intent =
@@ -298,6 +338,7 @@ fun AppNavigation(account: AccountViewModel, navRequest: NavRequest? = null) {
     val backStack = rememberNavBackStack(DashboardRoute)
     val current = backStack.lastOrNull()
     val currentTab = TopLevelTab.of(current)
+    LaunchedEffect(current) { current?.let { Analytics.screen(screenName(it)) } }
 
     /** Opens [tab] fresh: Home, or Home + that tab's screen. */
     fun selectTab(tab: TopLevelTab) {
@@ -402,7 +443,11 @@ fun AppNavigation(account: AccountViewModel, navRequest: NavRequest? = null) {
                         onExpenseClick = { id -> backStack.add(ExpenseRoute(id)) },
                         onOpenRecurring = { selectTab(TopLevelTab.RECURRING) },
                         onOpenBudgets = { selectTab(TopLevelTab.BUDGETS) },
-                        onOpenTransactions = { route -> backStack.add(route) },
+                        onOpenTransactions = { route ->
+                            // From a chart: the route then has its category or days
+                            if (route.category != null || route.startDay != null) Analytics.log(AppEvent.CHART_OPENED)
+                            backStack.add(route)
+                        },
                         onOpenDebts = { backStack.add(DebtListRoute) }
                     )
                 }

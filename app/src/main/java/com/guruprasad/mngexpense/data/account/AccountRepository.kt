@@ -86,9 +86,11 @@ class AccountRepository(private val context: Context, private val scope: Corouti
         signedIn()
     }
 
-    suspend fun signInWithGoogle(activity: Activity) {
-        auth.signInWithCredential(googleCredential(activity)).await()
+    /** @return true for a new account, false when it already existed */
+    suspend fun signInWithGoogle(activity: Activity): Boolean {
+        val result = auth.signInWithCredential(googleCredential(activity)).await()
         signedIn()
+        return result?.additionalUserInfo?.isNewUser ?: false
     }
 
     suspend fun sendPasswordReset(email: String) {

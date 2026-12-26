@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.data.pay
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
@@ -88,6 +90,7 @@ object PaymentApps {
     private fun launch(activity: Activity, app: PaymentApp, message: String) {
         val text = try {
             activity.startActivity(checkNotNull(activity.packageManager.getLaunchIntentForPackage(app.packageName)))
+            Analytics.log(AppEvent.PAY_APP_OPENED)
             message
         } catch (e: Exception) {
             // Uninstalled or disabled meanwhile; the expense itself is saved

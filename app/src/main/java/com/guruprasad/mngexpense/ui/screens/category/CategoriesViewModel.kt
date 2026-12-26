@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.category
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
 import com.guruprasad.mngexpense.util.AppText
 import com.guruprasad.mngexpense.R
 import androidx.lifecycle.ViewModel
@@ -58,6 +60,7 @@ class CategoriesViewModel(private val repository: CategoryRepository) : ViewMode
                 val editing = editor.editing
                 if (editing == null) repository.add(name, color, icon)
                 else repository.update(editing.key, name, color, icon)
+                Analytics.log(if (editing == null) AppEvent.CATEGORY_ADDED else AppEvent.CATEGORY_EDITED)
                 _ui.update { it.copy(editor = null, message = if (editing == null) AppText.get(R.string.category_added, name) else null) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -66,7 +69,10 @@ class CategoriesViewModel(private val repository: CategoryRepository) : ViewMode
         }
     }
 
-    fun move(info: CategoryInfo, delta: Int) = run { repository.move(info.key, delta) }
+    fun move(info: CategoryInfo, delta: Int) = run {
+        repository.move(info.key, delta)
+        Analytics.log(AppEvent.CATEGORY_MOVED)
+    }
 
     fun requestDelete(info: CategoryInfo) {
         viewModelScope.launch {
@@ -82,6 +88,7 @@ class CategoriesViewModel(private val repository: CategoryRepository) : ViewMode
         _ui.update { it.copy(deleting = null) }
         run {
             repository.delete(request.category.key, request.moveTo)
+            Analytics.log(AppEvent.CATEGORY_DELETED)
             val moved = request.usage.expenses + request.usage.recurring
             if (moved > 0) AppText.get(R.string.category_deleted_moved, request.category.displayName, Category(request.moveTo).label)
             else AppText.get(R.string.category_deleted, request.category.displayName)
@@ -90,6 +97,7 @@ class CategoriesViewModel(private val repository: CategoryRepository) : ViewMode
 
     fun restoreDefaults() = run {
         repository.restoreDefaults()
+        Analytics.log(AppEvent.CATEGORIES_RESTORED)
         AppText.get(R.string.categories_restored)
     }
 

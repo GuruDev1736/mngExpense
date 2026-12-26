@@ -17,8 +17,8 @@ android {
         applicationId = "com.guruprasad.mngexpense"
         minSdk = 24
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.5"
+        versionCode = 8
+        versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -85,6 +85,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.analytics) // Which screens and features are used
     implementation(libs.firebase.auth) // Optional account: email + password, Google
     implementation(libs.firebase.database) // Name and email of signed-in users
     implementation(libs.androidx.credentials) // Google's account picker

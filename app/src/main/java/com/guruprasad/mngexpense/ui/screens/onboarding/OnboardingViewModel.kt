@@ -1,5 +1,9 @@
 package com.guruprasad.mngexpense.ui.screens.onboarding
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
+import com.guruprasad.mngexpense.data.analytics.welcomeScreenName
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -75,13 +79,20 @@ class OnboardingViewModel(private val app: MngExpenseApp) : ViewModel() {
         if (_state.value == OnboardingState.POSTPONED) _state.value = OnboardingState.SHOWING
     }
 
-    fun onPage(page: Int) = OnboardingPrefs.setPage(app, page)
+    fun onPage(page: Int) {
+        OnboardingPrefs.setPage(app, page)
+        Analytics.screen(welcomeScreenName(page))
+    }
 
     /** "Skip": keeps every default. */
-    fun skip() = finish()
+    fun skip() {
+        Analytics.log(AppEvent.WELCOME_SKIPPED)
+        finish()
+    }
 
     /** The last screen: saves the [budget] (null = none) and the reminder choice. */
     fun complete(budget: Double?, reminder: Boolean) {
+        Analytics.log(AppEvent.WELCOME_FINISHED, Detail("budget", budget != null && budget > 0), Detail("reminder", reminder))
         ReminderPrefs.setEnabled(app, reminder)
         if (budget != null && budget > 0) app.appScope.launch {
             try {

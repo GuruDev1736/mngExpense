@@ -1,5 +1,9 @@
 package com.guruprasad.mngexpense.ui.screens.budget
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.BudgetType
+import com.guruprasad.mngexpense.data.analytics.Detail
 import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -64,17 +68,26 @@ class BudgetViewModel(
     fun setAlertsEnabled(enabled: Boolean) {
         app?.let { BudgetPrefs.setAlertsEnabled(it, enabled) }
         _alertsEnabled.value = enabled
+        Analytics.log(AppEvent.BUDGET_ALERTS_CHANGED, Detail("enabled", enabled))
     }
 
     /** [category] null = the overall monthly budget. */
     fun saveBudget(category: Category?, amount: Double) {
         if (amount <= 0) return
-        viewModelScope.launch { repository.setBudget(category, amount) }
+        viewModelScope.launch {
+            repository.setBudget(category, amount)
+            Analytics.log(AppEvent.BUDGET_SET, Detail("type", typeOf(category)))
+        }
     }
 
     fun removeBudget(category: Category?) {
-        viewModelScope.launch { repository.removeBudget(category) }
+        viewModelScope.launch {
+            repository.removeBudget(category)
+            Analytics.log(AppEvent.BUDGET_REMOVED, Detail("type", typeOf(category)))
+        }
     }
+
+    private fun typeOf(category: Category?) = if (category == null) BudgetType.OVERALL else BudgetType.CATEGORY
 
     companion object {
         val Factory = viewModelFactory {

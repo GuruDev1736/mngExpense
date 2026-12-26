@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.tour
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
@@ -120,11 +123,17 @@ class TourController {
     fun start(guide: Guide) {
         this.guide = guide
         step = 0
+        Analytics.log(AppEvent.GUIDE_STARTED, Detail("guide", guide))
     }
 
     fun next() {
         val g = guide ?: return
-        if (step < g.steps.lastIndex) step++ else stop()
+        if (step < g.steps.lastIndex) {
+            step++
+        } else {
+            Analytics.log(AppEvent.GUIDE_FINISHED, Detail("guide", g))
+            stop()
+        }
     }
 
     fun stop() {

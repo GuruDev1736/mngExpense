@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.reminder
 
+import com.guruprasad.mngexpense.data.analytics.EntryPoint
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -108,7 +109,7 @@ object DailyReminder {
         if (!nm.areNotificationsEnabled()) return
         createChannel(context)
         val open = PendingIntent.getActivity(
-            context, REQUEST_CODE, MainActivity.addExpenseIntent(context),
+            context, REQUEST_CODE, MainActivity.addExpenseIntent(context, EntryPoint.DAILY_REMINDER),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val text = AppText.get(R.string.reminder_notif_text)

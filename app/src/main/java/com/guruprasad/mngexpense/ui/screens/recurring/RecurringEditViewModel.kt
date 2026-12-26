@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.recurring
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import com.guruprasad.mngexpense.util.AppText
 import com.guruprasad.mngexpense.R
 import androidx.lifecycle.ViewModel
@@ -167,6 +170,10 @@ class RecurringEditViewModel(
         }
         viewModelScope.launch {
             repository.save(s.toRule())
+            Analytics.log(
+                if (s.isEditing) AppEvent.RECURRING_EDITED else AppEvent.RECURRING_ADDED,
+                Detail("frequency", s.frequency)
+            )
             _state.update { it.copy(finished = true) }
         }
     }
@@ -175,6 +182,7 @@ class RecurringEditViewModel(
         val id = _state.value.id ?: return
         viewModelScope.launch {
             repository.delete(id)
+            Analytics.log(AppEvent.RECURRING_DELETED)
             _state.update { it.copy(finished = true) }
         }
     }

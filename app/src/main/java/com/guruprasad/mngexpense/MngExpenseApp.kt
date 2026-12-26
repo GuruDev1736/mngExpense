@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
 import com.guruprasad.mngexpense.util.AppText
 import com.guruprasad.mngexpense.util.AppLanguage
 import android.content.res.Configuration
@@ -100,6 +101,7 @@ class MngExpenseApp : Application() {
         super.onCreate()
         AppLanguage.applyToApp(this) // first: the app's language (Android 7–12; 13+ does it itself)
         AppText.init(this) // much of the app reads text through it
+        Analytics.init(this)
         AppCurrency.code = CurrencyPrefs.homeCurrency(this)
         // Categories are needed by nearly everything (screens, widget, notifications): load them
         // before anything else runs. A small table; this also opens the database early.

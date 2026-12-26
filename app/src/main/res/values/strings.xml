@@ -658,7 +658,7 @@
     <string name="onb_no_ads_desc">Nothing between you and your numbers</string>
     <string name="onb_on_phone">Stays on your phone</string>
     <string name="onb_on_phone_desc">We can\'t see your expenses</string>
-    <string name="onb_crash_note">If the app crashes, it sends a report so we can fix it. Your expenses are never in it.</string>
+    <string name="onb_crash_note">The app sends crash reports and which features are used, so we can improve it. Your expenses are never in them.</string>
     <string name="onb_try_title">Try it: tap what you bought</string>
     <string name="onb_try_text">That\'s all it takes. Your chart updates right away.</string>
     <string name="onb_try_empty">Tap an item below</string>

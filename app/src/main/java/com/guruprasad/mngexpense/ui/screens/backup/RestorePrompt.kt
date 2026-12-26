@@ -1,5 +1,9 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
+import com.guruprasad.mngexpense.data.analytics.RestoreFrom
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
 import android.net.Uri
@@ -149,6 +153,7 @@ class RestorePromptViewModel(private val app: MngExpenseApp) : ViewModel() {
         viewModelScope.launch {
             _message.value = try {
                 repository.restore(backup)
+                Analytics.log(AppEvent.BACKUP_RESTORED, Detail("from", RestoreFrom.FIRST_LAUNCH))
                 BackupPrefs.setRestorePromptHandled(app)
                 _state.value = RestorePromptState.Hidden
                 _restored.value = true

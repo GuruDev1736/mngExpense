@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.expense
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import com.guruprasad.mngexpense.util.AppText
 import com.guruprasad.mngexpense.R
 import android.app.Application
@@ -223,6 +226,13 @@ class ExpenseEditViewModel(
             } else {
                 repository.save(expense)
             }
+            if (s.isEditing) Analytics.log(AppEvent.EXPENSE_EDITED)
+            else Analytics.log(
+                AppEvent.EXPENSE_ADDED,
+                Detail("repeating", s.repeat),
+                Detail("foreign_currency", s.isForeign),
+                Detail("pay_after", s.payAfterSaving != null)
+            )
             _state.update { it.copy(finished = true) }
             // Today's expense is in: the "Did you add today's expenses?" reminder is no longer needed
             if (expense.date == LocalDate.now()) {
@@ -238,6 +248,7 @@ class ExpenseEditViewModel(
         val id = _state.value.id ?: return
         viewModelScope.launch {
             repository.get(id)?.let { repository.delete(it) }
+            Analytics.log(AppEvent.EXPENSE_DELETED)
             _state.update { it.copy(finished = true) }
         }
     }

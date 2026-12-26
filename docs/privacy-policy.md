@@ -10,7 +10,7 @@ policy explains what data the app handles and why.
 - Your expenses, budgets, categories, lend & borrow entries and settings are stored **only on your device**.
 - An account is **optional**. If you create one, we store your **name and email address** with Google Firebase.
 - There are **no ads**, and we never sell data.
-- The only data sent off your device is your account details (if you sign in) and **crash reports**, both through Google Firebase.
+- The only data sent off your device is your account details (if you sign in), **crash reports** and **which screens and features are used**, all through Google Firebase. Never your expenses.
 
 ## Data stored on your device
 
@@ -61,6 +61,22 @@ processes them under the
 [Firebase privacy and security terms](https://firebase.google.com/support/privacy). Firebase keeps
 Crashlytics data for 90 days.
 
+## Data sent off your device: app usage
+
+To see which features are useful and where the app is hard to use, the app counts what is used with
+Google Analytics for Firebase (provided by Google). It sends:
+
+- the screens you open, and actions such as "expense added", "budget set" or "report exported"
+- simple choices that go with them, such as weekly or monthly, on or off, the app language you pick, or the kind of error when a sign-in fails
+- general information Google adds: device model, Android version, app version, phone language, how long the app is open, and your approximate location (such as country or city), worked out from the internet address
+- a random installation ID. We don't link it to your account, name or email
+
+Usage data **does not contain** amounts, titles, notes, categories, currencies, names of people, or which payment
+app you use. It isn't used for ads, and the app doesn't read your phone's advertising ID.
+Google processes it under the same
+[Firebase privacy and security terms](https://firebase.google.com/support/privacy) and keeps the detailed records for
+at most 14 months.
+
 ## Permissions
 
 | Permission | Why |
@@ -75,7 +91,7 @@ that needs that permission.
 
 ## Sharing
 
-We don't share, sell or rent your data to anyone. Account details and crash reports are
+We don't share, sell or rent your data to anyone. Account details, crash reports and usage data are
 processed for us by Google Firebase, as described above.
 
 ## Your choices
@@ -83,7 +99,7 @@ processed for us by Google Firebase, as described above.
 - **Delete your data:** uninstall the app, or clear its storage in Android settings. Delete backup
   files from `Documents/MngExpense/Backups` with a file manager.
 - **Delete your account:** Menu → Account → Delete account. Uninstalling the app doesn't delete it.
-- **Crash reports:** sent automatically. Uninstalling the app stops them.
+- **Crash reports and usage data:** sent automatically. Uninstalling the app stops them.
 
 ## Children
 

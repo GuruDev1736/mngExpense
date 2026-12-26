@@ -1,9 +1,9 @@
 package com.guruprasad.mngexpense.data.widget
 
+import com.guruprasad.mngexpense.data.analytics.EntryPoint
 import com.guruprasad.mngexpense.util.AppText
 import com.guruprasad.mngexpense.R
 import android.content.Context
-import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -121,7 +121,7 @@ private fun WidgetContent(today: LocalDate, expenses: List<Expense>, tab: String
             .sortedByDescending { it.second }
     }
     val total = totals.sumOf { it.second }
-    val openApp = actionStartActivity(Intent(context, MainActivity::class.java))
+    val openApp = actionStartActivity(MainActivity.homeIntent(context, EntryPoint.WIDGET))
 
     Column(
         modifier = GlanceModifier
@@ -187,7 +187,7 @@ private fun WidgetContent(today: LocalDate, expenses: List<Expense>, tab: String
         // ---- Add expense ----
         Button(
             text = "+  " + AppText.get(R.string.add_expense),
-            onClick = actionStartActivity(MainActivity.addExpenseIntent(context)),
+            onClick = actionStartActivity(MainActivity.addExpenseIntent(context, EntryPoint.WIDGET)),
             modifier = GlanceModifier.fillMaxWidth().height(44.dp),
             colors = ButtonDefaults.buttonColors(
                 backgroundColor = GlanceTheme.colors.primary,

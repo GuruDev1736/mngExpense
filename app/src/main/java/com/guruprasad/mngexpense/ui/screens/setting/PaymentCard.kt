@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.setting
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -59,6 +62,7 @@ internal fun PaymentCard() {
     fun setEnabled(on: Boolean) {
         enabled = on
         PayPrefs.setEnabled(context, on)
+        Analytics.log(AppEvent.PAY_AFTER_ADDING_CHANGED, Detail("enabled", on))
     }
 
     val title = stringResource(R.string.pay_title)

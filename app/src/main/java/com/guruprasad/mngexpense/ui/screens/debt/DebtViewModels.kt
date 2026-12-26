@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.debt
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -171,6 +174,11 @@ class DebtEditViewModel(
                     reminded = debt.value?.reminded ?: false
                 )
             )
+            Analytics.log(
+                if (s.isEditing) AppEvent.DEBT_EDITED else AppEvent.DEBT_ADDED,
+                Detail("direction", s.direction),
+                Detail("due_date", s.hasDueDate)
+            )
             _state.update { it.copy(finished = true) }
         }
     }
@@ -187,13 +195,19 @@ class DebtEditViewModel(
             PaymentProblem.MORE_THAN_LEFT -> return AppText.get(R.string.debt_error_more_than_left, money(d.remaining))
             null -> Unit
         }
-        viewModelScope.launch { repository.addPayment(d.id, amount!!, date) }
+        viewModelScope.launch {
+            repository.addPayment(d.id, amount!!, date)
+            Analytics.log(AppEvent.DEBT_PAYMENT_ADDED)
+        }
         return null
     }
 
     fun settle() {
         val id = debtId ?: return
-        viewModelScope.launch { repository.settle(id, today()) }
+        viewModelScope.launch {
+            repository.settle(id, today())
+            Analytics.log(AppEvent.DEBT_SETTLED)
+        }
     }
 
     fun deletePayment(id: Long) {
@@ -204,6 +218,7 @@ class DebtEditViewModel(
         val id = debtId ?: return
         viewModelScope.launch {
             repository.delete(id)
+            Analytics.log(AppEvent.DEBT_DELETED)
             _state.update { it.copy(finished = true) }
         }
     }

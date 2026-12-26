@@ -1,5 +1,9 @@
 package com.guruprasad.mngexpense.ui.screens.backup
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
+import com.guruprasad.mngexpense.data.analytics.RestoreFrom
 import com.guruprasad.mngexpense.R
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -75,10 +79,12 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
         BackupPrefs.setSchedule(app, schedule)
         BackupWorker.apply(app, changed = true)
         _state.update { it.copy(schedule = schedule) }
+        Analytics.log(AppEvent.BACKUP_SCHEDULE_CHANGED, Detail("schedule", schedule))
     }
 
     fun backupNow() = runBusy {
         val name = repository.backupNow()
+        Analytics.log(AppEvent.BACKUP_MADE)
         BackupNotifier.cancelFailed(app)
         refresh()
         app.getString(R.string.backup_saved, name)
@@ -113,6 +119,7 @@ class BackupViewModel(private val app: MngExpenseApp) : ViewModel() {
         _state.update { it.copy(pendingRestore = null) }
         runBusy {
             repository.restore(loaded)
+            Analytics.log(AppEvent.BACKUP_RESTORED, Detail("from", RestoreFrom.BACKUP_SCREEN))
             refresh() // the restore may have turned the schedule back on
             app.resources.getQuantityString(R.plurals.backup_restored, loaded.expenseCount, loaded.expenseCount)
         }

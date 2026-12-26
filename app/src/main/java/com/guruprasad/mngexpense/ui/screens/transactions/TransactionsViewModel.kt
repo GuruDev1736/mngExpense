@@ -1,5 +1,9 @@
 package com.guruprasad.mngexpense.ui.screens.transactions
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
+import com.guruprasad.mngexpense.data.analytics.FilterType
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -72,12 +76,46 @@ class TransactionsViewModel(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransactionsState())
 
-    fun setQuery(q: String) = _filter.update { it.copy(query = q) }
-    fun setDate(d: DateFilter) = _filter.update { it.copy(date = d) }
-    fun setCategories(c: Set<Category>) = _filter.update { it.copy(categories = c) }
-    fun setAmountRange(min: Double?, max: Double?) = _filter.update { it.copy(minAmount = min, maxAmount = max) }
-    fun setKind(k: TransactionKind) = _filter.update { it.copy(kind = k) }
-    fun setSort(s: TransactionSort) = _filter.update { it.copy(sort = s) }
+    /** Counted once per visit, not for every letter typed. */
+    private var searchLogged = false
+
+    fun setQuery(q: String) {
+        _filter.update { it.copy(query = q) }
+        if (q.isNotBlank() && !searchLogged) {
+            searchLogged = true
+            Analytics.log(AppEvent.SEARCH_USED)
+        }
+    }
+
+    fun setDate(d: DateFilter) {
+        _filter.update { it.copy(date = d) }
+        logFilter(FilterType.DATE, used = d != DateFilter.AllTime)
+    }
+
+    fun setCategories(c: Set<Category>) {
+        _filter.update { it.copy(categories = c) }
+        logFilter(FilterType.CATEGORY, used = c.isNotEmpty())
+    }
+
+    fun setAmountRange(min: Double?, max: Double?) {
+        _filter.update { it.copy(minAmount = min, maxAmount = max) }
+        logFilter(FilterType.AMOUNT, used = min != null || max != null)
+    }
+
+    fun setKind(k: TransactionKind) {
+        _filter.update { it.copy(kind = k) }
+        logFilter(FilterType.KIND, used = k != TransactionKind.ALL)
+    }
+
+    fun setSort(s: TransactionSort) {
+        _filter.update { it.copy(sort = s) }
+        Analytics.log(AppEvent.SORT_CHANGED, Detail("order", s))
+    }
+
+    /** Going back to "all" isn't using a filter. */
+    private fun logFilter(type: FilterType, used: Boolean) {
+        if (used) Analytics.log(AppEvent.FILTER_USED, Detail("type", type))
+    }
 
     /** Clears the filters but keeps the search text and sort order. */
     fun clearFilters() = _filter.update { TransactionFilter(query = it.query, sort = it.sort) }

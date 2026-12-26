@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.recurring
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -43,7 +46,10 @@ class RecurringListViewModel(private val repository: RecurringRepository) : View
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecurringListState())
 
     fun setPaused(rule: RecurringExpense, paused: Boolean) {
-        viewModelScope.launch { repository.setPaused(rule.id, paused) }
+        viewModelScope.launch {
+            repository.setPaused(rule.id, paused)
+            Analytics.log(AppEvent.RECURRING_PAUSED, Detail("paused", paused))
+        }
     }
 
     companion object {

@@ -567,7 +567,7 @@
     <string name="onb_no_ads_desc">आपके और आपके हिसाब के बीच कुछ नहीं</string>
     <string name="onb_on_phone">आपके फ़ोन पर ही रहता है</string>
     <string name="onb_on_phone_desc">आपके खर्च हमें नहीं दिखते</string>
-    <string name="onb_crash_note">ऐप क्रैश होने पर उसे ठीक करने के लिए रिपोर्ट भेजी जाती है. उसमें आपके खर्च कभी नहीं होते.</string>
+    <string name="onb_crash_note">ऐप को बेहतर बनाने के लिए क्रैश रिपोर्ट और कौन से फ़ीचर इस्तेमाल होते हैं, यह जानकारी भेजी जाती है. उसमें आपके खर्च कभी नहीं होते.</string>
     <string name="onb_try_title">आज़माएँ: जो खरीदा उस पर टैप करें</string>
     <string name="onb_try_text">बस इतना ही. चार्ट तुरंत बदल जाता है.</string>
     <string name="onb_try_empty">नीचे किसी एक पर टैप करें</string>

@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.debt
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
 import androidx.core.app.NotificationManagerCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -121,6 +123,7 @@ fun DebtEditScreen(
         onSendReminder = { text ->
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
             context.startActivity(Intent.createChooser(send, shareTitle))
+            Analytics.log(AppEvent.DEBT_REMINDER_SHARED)
         }
     )
 }

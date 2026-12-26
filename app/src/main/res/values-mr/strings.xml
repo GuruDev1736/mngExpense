@@ -567,7 +567,7 @@
     <string name="onb_no_ads_desc">तुम्ही आणि तुमचे आकडे, मध्ये काही नाही</string>
     <string name="onb_on_phone">तुमच्या फोनवरच राहते</string>
     <string name="onb_on_phone_desc">तुमचे खर्च आम्हाला दिसत नाहीत</string>
-    <string name="onb_crash_note">ॲप क्रॅश झाल्यास दुरुस्तीसाठी रिपोर्ट पाठवला जातो. त्यात तुमचे खर्च कधीही नसतात.</string>
+    <string name="onb_crash_note">ॲप सुधारण्यासाठी क्रॅश रिपोर्ट आणि कोणती फीचर्स वापरली जातात याची माहिती पाठवली जाते. त्यात तुमचे खर्च कधीही नसतात.</string>
     <string name="onb_try_title">करून पाहा: काय घेतले त्यावर टॅप करा</string>
     <string name="onb_try_text">इतकेच करायचे. चार्ट लगेच बदलतो.</string>
     <string name="onb_try_empty">खाली एकावर टॅप करा</string>

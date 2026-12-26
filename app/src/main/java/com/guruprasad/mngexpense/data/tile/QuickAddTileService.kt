@@ -1,5 +1,6 @@
 package com.guruprasad.mngexpense.data.tile
 
+import com.guruprasad.mngexpense.data.analytics.EntryPoint
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
@@ -77,7 +78,7 @@ class QuickAddTileService : TileService() {
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun openAddExpense() {
-        val intent = MainActivity.addExpenseIntent(this)
+        val intent = MainActivity.addExpenseIntent(this, EntryPoint.TILE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             // Android 14+: only the PendingIntent overload is allowed

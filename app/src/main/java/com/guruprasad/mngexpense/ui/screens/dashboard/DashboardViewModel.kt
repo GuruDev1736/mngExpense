@@ -1,5 +1,8 @@
 package com.guruprasad.mngexpense.ui.screens.dashboard
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
 import com.guruprasad.mngexpense.util.AppText
 import com.guruprasad.mngexpense.R
 import androidx.lifecycle.ViewModel
@@ -149,6 +152,7 @@ class DashboardViewModel(
         viewModelScope.launch {
             val event = try {
                 exporter.export(p, format, uri)
+                Analytics.log(AppEvent.REPORT_EXPORTED, Detail("format", format), Detail("period", p.filter))
                 DashboardEvent.ExportDone(uri, format)
             } catch (e: Exception) {
                 DashboardEvent.ExportFailed(e.message ?: AppText.get(R.string.export_failed_unknown))
@@ -157,7 +161,11 @@ class DashboardViewModel(
         }
     }
 
-    fun setFilter(filter: TimeFilter) = period.update { Period.of(filter, today()) }
+    fun setFilter(filter: TimeFilter) {
+        period.update { Period.of(filter, today()) }
+        Analytics.log(AppEvent.PERIOD_CHANGED, Detail("period", filter))
+    }
+
     fun previousPeriod() = period.update { it.previous() }
 
     /** Month view on [month] (from the monthly summary notification). */

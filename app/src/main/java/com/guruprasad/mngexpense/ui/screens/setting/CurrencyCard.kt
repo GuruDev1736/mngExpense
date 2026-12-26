@@ -1,5 +1,7 @@
 package com.guruprasad.mngexpense.ui.screens.setting
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
 import com.guruprasad.mngexpense.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -95,6 +97,7 @@ fun CurrencyCard() {
             confirmButton = {
                 TextButton(onClick = {
                     setHomeCurrency(context, code, scope)
+                    Analytics.log(AppEvent.CURRENCY_CHANGED)
                     pending = null
                 }) { Text(stringResource(R.string.currency_switch)) }
             },

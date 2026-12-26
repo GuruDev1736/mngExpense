@@ -1,5 +1,10 @@
 package com.guruprasad.mngexpense.ui.screens.account
 
+import com.guruprasad.mngexpense.data.analytics.Analytics
+import com.guruprasad.mngexpense.data.analytics.AppEvent
+import com.guruprasad.mngexpense.data.analytics.Detail
+import com.guruprasad.mngexpense.data.analytics.SignInMethod
+import com.guruprasad.mngexpense.data.analytics.SignInStop
 import android.app.Activity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +64,7 @@ class AccountViewModel(private val app: MngExpenseApp) : ViewModel() {
         AccountPrefs.setPromptHandled(app)
         showPrompt = false
         clearForm()
+        Analytics.log(AppEvent.SIGN_IN_SKIPPED)
     }
 
     /** Opened from the tile, a shortcut or a notification: that screen now, the question next time. */
@@ -69,27 +75,35 @@ class AccountViewModel(private val app: MngExpenseApp) : ViewModel() {
     fun submit() {
         val problem = if (creating) AccountRules.checkSignUp(name, email, password)
         else AccountRules.checkSignIn(email, password)
-        run(problem) {
+        run(problem, SignInMethod.EMAIL) {
             if (creating) repository.signUp(name, email, password) else repository.signIn(email, password)
-            signedIn()
+            signedIn(SignInMethod.EMAIL, isNew = creating)
         }
     }
 
-    fun google(activity: Activity) = run {
-        repository.signInWithGoogle(activity)
-        signedIn()
+    fun google(activity: Activity) = run(signingInWith = SignInMethod.GOOGLE) {
+        val isNew = repository.signInWithGoogle(activity)
+        signedIn(SignInMethod.GOOGLE, isNew)
     }
 
     fun forgotPassword() = run(AccountRules.checkEmail(email)) {
         repository.sendPasswordReset(email)
         resetSentTo = email.trim()
+        Analytics.log(AppEvent.PASSWORD_RESET_SENT)
     }
 
-    fun signOut() = run { repository.signOut() }
+    fun signOut() = run {
+        repository.signOut()
+        Analytics.log(AppEvent.SIGNED_OUT)
+    }
 
-    fun delete(activity: Activity, password: String?) = run { repository.delete(activity, password) }
+    fun delete(activity: Activity, password: String?) = run {
+        repository.delete(activity, password)
+        Analytics.log(AppEvent.ACCOUNT_DELETED)
+    }
 
-    private fun signedIn() {
+    private fun signedIn(method: SignInMethod, isNew: Boolean) {
+        Analytics.log(if (isNew) AppEvent.SIGN_UP else AppEvent.LOGIN, Detail("method", method))
         AccountPrefs.setPromptHandled(app)
         showPrompt = false
         clearForm()
@@ -102,7 +116,12 @@ class AccountViewModel(private val app: MngExpenseApp) : ViewModel() {
         clearMessages()
     }
 
-    private fun run(problem: AccountError? = null, action: suspend () -> Unit) {
+    /** [signingInWith]: set when [action] signs in, to see in the reports how often that fails. */
+    private fun run(
+        problem: AccountError? = null,
+        signingInWith: SignInMethod? = null,
+        action: suspend () -> Unit
+    ) {
         if (busy) return
         clearMessages()
         if (problem != null) {
@@ -114,10 +133,13 @@ class AccountViewModel(private val app: MngExpenseApp) : ViewModel() {
             try {
                 action()
             } catch (_: SignInCancelled) {
-                // The user changed their mind
+                // The user changed their mind, or Google refused the app: it reports both the same way
+                signingInWith?.let { Analytics.log(AppEvent.SIGN_IN_FAILED, Detail("method", it), Detail("reason", SignInStop.CANCELLED)) }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                error = AccountRepository.errorOf(e)
+                val reason = AccountRepository.errorOf(e)
+                error = reason
+                signingInWith?.let { Analytics.log(AppEvent.SIGN_IN_FAILED, Detail("method", it), Detail("reason", reason)) }
             } finally {
                 busy = false
             }
